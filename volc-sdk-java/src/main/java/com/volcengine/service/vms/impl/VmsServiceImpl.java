@@ -473,6 +473,24 @@ public class VmsServiceImpl extends BaseServiceImpl implements VmsService {
     }
 
     @Override
+    public CommonResponse<BasicResourceResult> uploadVoiceFile(UploadVoiceFileRequest request) throws Exception {
+        String fileName = request.getFileName();
+        if (fileName == null || fileName.trim().isEmpty() || fileName.indexOf('\r') >= 0 || fileName.indexOf('\n') >= 0) {
+            throw new IllegalArgumentException("A valid voice file name is required");
+        }
+        if (request.getFile() == null) {
+            throw new IllegalArgumentException("Voice file bytes are required");
+        }
+
+        List<NameValuePair> formData = Collections.singletonList(new BasicNameValuePair("ReqSourceType", "3"));
+        RawResponse response = postFileMultiPartUtf8("UploadVoiceFile", formData, "voiceFile", fileName, request.getFile());
+        if (response.getCode() != SdkError.SUCCESS.getNumber()) {
+            throw response.getException();
+        }
+        return JSON.parseObject(response.getData(), new TypeReference<CommonResponse<BasicResourceResult>>() {}.getType());
+    }
+
+    @Override
     public CommonResponse<BasicResourceResult> openUpdateResource(String resourceKey, String name) throws Exception {
         return doQuery("OpenUpdateResource", Arrays.asList(new BasicNameValuePair("ResourceKey",resourceKey), new BasicNameValuePair("Name",name)),
             new TypeReference<CommonResponse<BasicResourceResult>>() {});

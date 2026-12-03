@@ -801,6 +801,8 @@ public class Const {
     public static final String GetReport = "GetReport";
     public static final String ListScenarios = "ListScenarios";
     public static final String GetScenario = "GetScenario";
+    public static final String GetScenarioASRHotWords = "GetScenarioASRHotWords";
+    public static final String UpdateScenarioASRHotWords = "UpdateScenarioASRHotWords";
     public static final String ListTasks = "ListTasks";
     public static final String CreateTask = "CreateTask";
     public static final String ListAvailableVoiceProfiles = "ListAvailableVoiceProfiles";

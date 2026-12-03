@@ -17,6 +17,14 @@ on:
         required: true
         type: string
 
+      deployment_id:
+        description: 'Resume an accepted Central deployment (UUID from the upload job)'
+        type: string
+      allow_new_upload:
+        description: 'Allow a fresh upload only after confirming no deployment is pending for this version'
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -116,7 +124,9 @@ jobs:
           archive="$RUNNER_TEMP/apache-maven-3.9.9-bin.tar.gz"
           curl --fail --silent --show-error --location --retry 3 --max-time 120 \
             --output "$archive" \
-            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz'
+            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz' ||
+            curl --fail --silent --show-error --location --retry 3 --max-time 120 --output "$archive" \
+              'https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz'
           checksum='a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b'
           printf '%s  %s\n' "$checksum" "$archive" | sha512sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP"
@@ -126,12 +136,17 @@ jobs:
         run: mvn -B -f "$JAVA_POM" -DskipTests -Dgpg.skip=true package
 
   publish:
-    name: deploy to Maven Central
+    name: upload signed bundle to Maven Central
     needs: verify
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.repository == 'volcengine/volc-sdk-java'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: release
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      deployment_id: ${{ steps.upload.outputs.deployment_id || steps.exists.outputs.deployment_id }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -152,44 +167,37 @@ jobs:
         id: exists
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_ID: ${{ inputs.deployment_id }}
+          ALLOW_NEW_UPLOAD: ${{ inputs.allow_new_upload }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           base="https://repo1.maven.org/maven2/${MAVEN_GROUP//.//}/${MAVEN_ARTIFACT}/${VERSION}/${MAVEN_ARTIFACT}-${VERSION}"
-          existing_pom="$RUNNER_TEMP/published-sdk.pom"
-          status="$(curl -sS --max-time 30 --retry 2 --output "$existing_pom" --write-out '%{http_code}' "$base.pom")"
+          status="$(curl -sS --head --retry 2 --max-time 30 --output /dev/null --write-out '%{http_code}' "$base.pom")"
           case "$status" in
-            200) ;;
-            404) echo "skip=false" >> "$GITHUB_OUTPUT" ;;
+            200) echo 'skip=true' >> "$GITHUB_OUTPUT" ;;
+            404)
+              if [[ -n "$RESUME_ID" ]]; then
+                [[ "$RESUME_ID" =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]] || { echo "::error::Invalid deployment ID"; exit 1; }
+                echo "deployment_id=$RESUME_ID" >> "$GITHUB_OUTPUT"
+                echo 'skip=true' >> "$GITHUB_OUTPUT"
+              elif [[ "$GITHUB_EVENT_NAME" == push || "$ALLOW_NEW_UPLOAD" == true ]]; then
+                # Retry an early build/setup failure, but never replay an ambiguous upload.
+                for ((attempt=1; attempt<GITHUB_RUN_ATTEMPT; attempt++)); do
+                  prior="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs?per_page=100" \
+                    --jq '.jobs[].steps[]? | select(.name == "Upload signed bundle" and .conclusion != "skipped") | .number')"
+                  if [[ -n "$prior" ]]; then
+                    echo "::error::An earlier attempt reached upload. Check Central Portal and dispatch on this tag to recover."
+                    exit 1
+                  fi
+                done
+                echo 'skip=false' >> "$GITHUB_OUTPUT"
+              else
+                echo "::error::Check Central Portal. Dispatch on this tag with its deployment_id, or select allow_new_upload only if no deployment is pending."
+                exit 1
+              fi ;;
             *) echo "::error::Maven Central returned HTTP $status"; exit 1 ;;
           esac
-          if [[ "$status" == 200 ]]; then
-            if ! cmp -s "$JAVA_POM" "$existing_pom"; then
-              echo "::error::Maven Central already has this version with a different POM"
-              exit 1
-            fi
-            archive="$RUNNER_TEMP/published-sdk-sources.jar"
-            curl -fsS --max-time 60 --retry 2 --output "$archive" "$base-sources.jar"
-            python3 - "$archive" <<'PY'
-          import os
-          import sys
-          from pathlib import Path
-          from zipfile import ZipFile
-
-          project = Path(os.environ["JAVA_POM"]).parent
-          files = {}
-          for directory in (project / "src/main/java", project / "src/main/resources"):
-              for file in directory.rglob("*"):
-                  if file.is_file():
-                      files[file.relative_to(directory).as_posix()] = file
-          with ZipFile(sys.argv[1]) as sources:
-              names = {entry.filename for entry in sources.infolist() if not entry.is_dir()}
-              sdk_names = {name for name in names if not name.startswith("META-INF/") or name in files}
-              if (sdk_names != files.keys()
-                      or any(sources.read(name) != file.read_bytes() for name, file in files.items())):
-                  raise SystemExit("::error::Maven Central already has this version with different SDK sources")
-          PY
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
 
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
         if: steps.exists.outputs.skip != 'true'
@@ -211,7 +219,9 @@ jobs:
           archive="$RUNNER_TEMP/apache-maven-3.9.9-bin.tar.gz"
           curl --fail --silent --show-error --location --retry 3 --max-time 120 \
             --output "$archive" \
-            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz'
+            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz' ||
+            curl --fail --silent --show-error --location --retry 3 --max-time 120 --output "$archive" \
+              'https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz'
           checksum='a555254d6b53d267965a3404ecb14e53c3827c09c3b94b5678835887ab404556bfaf78dcfe03ba76fa2508649dca8531c74bca4d5846513522404d48e8c4ac8b'
           printf '%s  %s\n' "$checksum" "$archive" | sha512sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP"
@@ -228,7 +238,8 @@ jobs:
           echo "pinentry-mode loopback" >> "$keyring/gpg.conf"
           gpgconf --kill gpg-agent || true
 
-      - name: Deploy
+      - name: Upload signed bundle
+        id: upload
         if: steps.exists.outputs.skip != 'true'
         shell: bash
         env:
@@ -241,11 +252,17 @@ jobs:
           : "${MAVEN_GPG_PASSPHRASE:?missing secret MAVEN_GPG_PASSPHRASE}"
           gpg --batch --list-secret-keys
           # SDK POMs use maven-gpg-plugin 1.6, which reads gpg.passphrase.
-          mvn -B -f "$JAVA_POM" -DskipTests -DwaitUntil=published -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" deploy
+          # Maven 0.8.0 logs the Central receipt when the server accepts the bundle.
+          log="$RUNNER_TEMP/central-upload.log"
+          mvn -B -f "$JAVA_POM" -DskipTests -DwaitUntil=uploaded -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" deploy | tee "$log"
+          id="$(sed -nE 's/.*Uploaded bundle successfully, .*deploymentId: ([[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12})\..*/\1/p' "$log")"
+          [[ -n "$id" && "$id" != *$'\n'* ]] || { echo "::error::Check Central Portal for the accepted deployment ID"; exit 1; }
+          echo "deployment_id=$id" >> "$GITHUB_OUTPUT"
+          echo "Central deployment ID: \`$id\`" >> "$GITHUB_STEP_SUMMARY"
 
   github-release:
     name: create GitHub Release
-    needs: [ verify, publish ]
+    needs: [ verify, verify-registry ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -305,10 +322,76 @@ jobs:
 
   verify-registry:
     name: wait until Maven Central serves all signed artifacts
-    needs: [ verify, publish, github-release ]
+    needs: [ verify, publish ]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Allow an hour for Central processing plus the public repository visibility check.
+    timeout-minutes: 150
+    environment: release
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+
+      - name: Wait for the accepted Central deployment
+        if: needs.publish.outputs.deployment_id != ''
+        env:
+          DEPLOYMENT_ID: ${{ needs.publish.outputs.deployment_id }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          MAVEN_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          python3 - <<'PYTHON'
+          import base64
+          import json
+          import os
+          import time
+          from urllib.error import HTTPError, URLError
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          from uuid import UUID
+
+          # Keep the authorization header on the Central status endpoint.
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          deployment = str(UUID(os.environ["DEPLOYMENT_ID"]))
+          expected = "pkg:maven/{MAVEN_GROUP}/{MAVEN_ARTIFACT}@{VERSION}".format_map(os.environ)
+          credentials = "{MAVEN_USERNAME}:{MAVEN_PASSWORD}".format_map(os.environ).encode()
+          request = Request("https://central.sonatype.com/api/v1/publisher/status?id=" + deployment,
+                            method="POST", headers={"Authorization": "Bearer " + base64.b64encode(credentials).decode()})
+          client = build_opener(NoRedirect())
+          deadline = time.monotonic() + 3600
+          last_state = None
+          while time.monotonic() < deadline:
+              try:
+                  with client.open(request, timeout=20) as response:
+                      result = json.load(response)
+              except HTTPError as error:
+                  if error.code not in (408, 429, 500, 502, 503, 504):
+                      raise SystemExit(f"Central status request failed: HTTP {error.code} for {deployment}")
+              except (URLError, TimeoutError):
+                  pass
+              else:
+                  if result.get("deploymentId") != deployment:
+                      raise SystemExit("Central returned an unexpected deployment ID")
+                  state = result.get("deploymentState")
+                  if state != last_state:
+                      print(f"Central deployment {deployment}: {state}", flush=True)
+                      last_state = state
+                  if state == "PUBLISHED":
+                      if expected not in result.get("purls", []):
+                          raise SystemExit("Central deployment does not contain " + expected)
+                      break
+                  if state == "FAILED":
+                      raise SystemExit("Central validation failed: " + json.dumps(result.get("errors", {})))
+                  if state not in ("PENDING", "VALIDATING", "VALIDATED", "PUBLISHING"):
+                      raise SystemExit(f"Unexpected Central state: {state}")
+              time.sleep(30)
+          else:
+              raise SystemExit(f"Central deployment {deployment} still unconfirmed. Re-run failed jobs to resume.")
+          PYTHON
+
       - name: Poll Maven Central
         shell: bash
         env:
@@ -327,10 +410,39 @@ jobs:
             done
             if [[ -z "$missing" ]]; then
               echo "Available on Maven Central: POM, JAR, sources, Javadoc and their signatures"
-              exit 0
+              break
             fi
             echo "Not yet available ($i/60): $missing"
             sleep 60
           done
-          echo "::error::Maven Central did not serve all signed artifacts: $missing"
-          exit 1
+          if [[ -n "$missing" ]]; then
+            echo "::error::Maven Central did not serve all signed artifacts: $missing"
+            exit 1
+          fi
+          existing_pom="$RUNNER_TEMP/published-sdk.pom"
+          curl -fsS --max-time 60 --retry 2 --output "$existing_pom" "$base.pom"
+          if ! cmp -s "$JAVA_POM" "$existing_pom"; then
+            echo "::error::Maven Central already has this version with a different POM"
+            exit 1
+          fi
+          archive="$RUNNER_TEMP/published-sdk-sources.jar"
+          curl -fsS --max-time 60 --retry 2 --output "$archive" "$base-sources.jar"
+          python3 - "$archive" <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          project = Path(os.environ["JAVA_POM"]).parent
+          files = {}
+          for directory in (project / "src/main/java", project / "src/main/resources"):
+              for file in directory.rglob("*"):
+                  if file.is_file():
+                      files[file.relative_to(directory).as_posix()] = file
+          with ZipFile(sys.argv[1]) as sources:
+              names = {entry.filename for entry in sources.infolist() if not entry.is_dir()}
+              sdk_names = {name for name in names if not name.startswith("META-INF/") or name in files}
+              if (sdk_names != files.keys()
+                      or any(sources.read(name) != file.read_bytes() for name, file in files.items())):
+                  raise SystemExit("::error::Maven Central already has this version with different SDK sources")
+          PY

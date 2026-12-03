@@ -5812,6 +5812,42 @@ public class LivesaasServiceImpl extends BaseServiceImpl implements LivesaasServ
     }
 
     @Override
+    public GetScenarioASRHotWordsResponse getScenarioASRHotWords(GetScenarioASRHotWordsRequest getScenarioASRHotWordsRequest) throws Exception {
+        RawResponse response = query(Const.GetScenarioASRHotWords, Utils.paramsToPair(getScenarioASRHotWordsRequest));
+        if (response.getCode() != SdkError.SUCCESS.getNumber()) {
+            throw response.getException();
+        }
+        GetScenarioASRHotWordsResponse res = JSON.parseObject(response.getData(), GetScenarioASRHotWordsResponse.class);
+        if (res.getResponseMetadata().getError() != null) {
+            ResponseMetadata meta = res.getResponseMetadata();
+            throw new Exception(meta.getRequestId() + "error: " + meta.getError().getMessage());
+        }
+        res.getResponseMetadata().setService("livesaas");
+        return res;
+    }
+
+    @Override
+    public UpdateScenarioASRHotWordsResponse updateScenarioASRHotWords(UpdateScenarioASRHotWordsRequest updateScenarioASRHotWordsRequest) throws Exception {
+        List<NameValuePair> query = new ArrayList<>();
+        if (updateScenarioASRHotWordsRequest.getProjectName() != null) {
+            query.add(new BasicNameValuePair("ProjectName", updateScenarioASRHotWordsRequest.getProjectName()));
+        }
+        JSONObject body = (JSONObject) JSON.toJSON(updateScenarioASRHotWordsRequest);
+        body.remove("ProjectName");
+        RawResponse response = json(Const.UpdateScenarioASRHotWords, query, body.toJSONString());
+        if (response.getCode() != SdkError.SUCCESS.getNumber()) {
+            throw response.getException();
+        }
+        UpdateScenarioASRHotWordsResponse res = JSON.parseObject(response.getData(), UpdateScenarioASRHotWordsResponse.class);
+        if (res.getResponseMetadata().getError() != null) {
+            ResponseMetadata meta = res.getResponseMetadata();
+            throw new Exception(meta.getRequestId() + "error: " + meta.getError().getMessage());
+        }
+        res.getResponseMetadata().setService("livesaas");
+        return res;
+    }
+
+    @Override
     public UpdateCheckInConfigResponse updateCheckInConfig(UpdateCheckInConfigRequest updateCheckInConfigRequest) throws Exception {
         RawResponse response = json(Const.UpdateCheckInConfig, new ArrayList<>(), JSON.toJSONString(updateCheckInConfigRequest));
         if (response.getCode() != SdkError.SUCCESS.getNumber()) {

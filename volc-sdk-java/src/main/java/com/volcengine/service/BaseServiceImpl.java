@@ -30,6 +30,7 @@ import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.conn.HttpClientConnectionManager;
 import org.apache.http.entity.*;
+import org.apache.http.entity.mime.HttpMultipartMode;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.protocol.HttpContext;
@@ -43,7 +44,6 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static com.volcengine.model.tls.Const.LZ4;
 import static com.volcengine.model.tls.Const.ANONYMOUS_IDENTITY_HEADER;
 import static com.volcengine.model.tls.Const.PUT_LOGS;
 
@@ -344,14 +344,26 @@ public abstract class BaseServiceImpl implements IBaseService {
     }
 
     public RawResponse postFileMultiPart(String api, List<NameValuePair> fromData, String dataName, String fileName, byte[] data) {
+        return postFileMultiPart(api, fromData, dataName, fileName, data, MultipartEntityBuilder.create());
+    }
+
+    protected RawResponse postFileMultiPartUtf8(String api, List<NameValuePair> formData, String dataName,
+                                               String fileName, byte[] data) {
+        MultipartEntityBuilder multipart = MultipartEntityBuilder.create()
+            .setMode(HttpMultipartMode.BROWSER_COMPATIBLE)
+            .setCharset(StandardCharsets.UTF_8);
+        return postFileMultiPart(api, formData, dataName, fileName, data, multipart);
+    }
+
+    private RawResponse postFileMultiPart(String api, List<NameValuePair> formData, String dataName,
+                                          String fileName, byte[] data, MultipartEntityBuilder multipartEntityBuilder) {
         ApiInfo apiInfo = apiInfoList.get(api);
         if (apiInfo == null) {
             return new RawResponse(null, SdkError.ENOAPI.getNumber(), new Exception(SdkError.getErrorDesc(SdkError.ENOAPI)));
         }
 
-        MultipartEntityBuilder multipartEntityBuilder = MultipartEntityBuilder.create();
         multipartEntityBuilder.addBinaryBody(dataName, data, ContentType.APPLICATION_OCTET_STREAM, fileName);
-        for (NameValuePair nameValuePair : fromData) {
+        for (NameValuePair nameValuePair : formData) {
             multipartEntityBuilder.addTextBody(nameValuePair.getName(), nameValuePair.getValue());
         }
 

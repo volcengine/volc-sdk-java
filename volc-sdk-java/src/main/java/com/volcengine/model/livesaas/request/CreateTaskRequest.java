@@ -30,6 +30,9 @@ public class CreateTaskRequest {
     List<Long> TagIds;
     @JSONField(name = "SpecifiableRuleArgs")
     List<SpecifiableRuleArg> SpecifiableRuleArgs;
+    // 旧版 ASR 的消音/替换直播任务使用，省略或空数组表示无热词；新版 ASR 使用场景词表。
+    @JSONField(name = "ASRHotWords")
+    List<String> ASRHotWords;
     @JSONField(name = "MuteEnabled")
     Boolean MuteEnabled;
     // 仅支持企业直播直播间质检，缺省为 false，可与消音同时开启。

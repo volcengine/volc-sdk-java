@@ -293,6 +293,8 @@ public interface VmsService extends IBaseService {
      */
     CommonResponse<BasicResourceResult> commitVoiceResourceUpload(UploadVoiceResourceRequest request) throws Exception;
 
+    CommonResponse<BasicResourceResult> uploadVoiceFile(UploadVoiceFileRequest request) throws Exception;
+
     /**
      * update resource name
      * @param resourceKey

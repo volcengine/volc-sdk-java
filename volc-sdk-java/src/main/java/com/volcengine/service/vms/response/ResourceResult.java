@@ -33,6 +33,9 @@ public class ResourceResult {
     @JSONField(name = "State")
     private Integer state;
 
+    @JSONField(name = "AuditTime")
+    private Long auditTime;
+
     @JSONField(name = "CreateTime")
     private Date createTime;
 
@@ -41,4 +44,9 @@ public class ResourceResult {
 
     @JSONField(name = "Remark")
     private String remark;
+
+    public ResourceResult(Long id, String resourceKey, String suffix, String name, Integer duration,
+                          Integer state, Date createTime, Integer type, String remark) {
+        this(id, resourceKey, suffix, name, duration, state, null, createTime, type, remark);
+    }
 }

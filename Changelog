@@ -1,5 +1,8 @@
 Change log
 
+2026-12-03 Bumped to version v1.0.293
+- Updated apis for livesaas/vms
+
 2026-12-01 Bumped to version v1.0.292
 - Maintenance release: SDK build and release improvements.
 

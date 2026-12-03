@@ -3208,6 +3208,25 @@ public interface LivesaasService extends IBaseService {
     GetScenarioResponse getScenario(GetScenarioRequest getScenarioRequest) throws Exception;
 
     /**
+     * 获取新版 ASR 直播场景的完整热词表。
+     *
+     * @param getScenarioASRHotWordsRequest 项目和场景参数
+     * @return 完整热词表，未配置时为空数组
+     * @throws Exception 请求失败或服务端返回错误
+     */
+    GetScenarioASRHotWordsResponse getScenarioASRHotWords(GetScenarioASRHotWordsRequest getScenarioASRHotWordsRequest) throws Exception;
+
+    /**
+     * 全量更新新版 ASR 直播场景的热词，空数组表示清空。
+     *
+     * @param updateScenarioASRHotWordsRequest 项目、场景及完整热词表
+     * @return 更新结果
+     * @throws Exception 请求失败或服务端返回错误
+     */
+    UpdateScenarioASRHotWordsResponse updateScenarioASRHotWords(UpdateScenarioASRHotWordsRequest updateScenarioASRHotWordsRequest) throws Exception;
+
+
+    /**
      * endTask
      * @param endTaskRequest EndTaskRequest
      * @return EndTaskResponse

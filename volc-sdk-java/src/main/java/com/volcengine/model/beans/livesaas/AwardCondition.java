@@ -18,4 +18,6 @@ public class AwardCondition {
     String Questionnaire;
     @JSONField(name = "WatchLiveTime")
     String WatchLiveTime;
+    @JSONField(name = "ViewerLevelCondition")
+    AwardViewerLevelCondition ViewerLevelCondition;
 }

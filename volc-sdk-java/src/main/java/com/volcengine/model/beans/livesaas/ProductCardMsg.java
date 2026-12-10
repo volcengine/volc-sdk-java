@@ -61,4 +61,8 @@ public class ProductCardMsg {
     Integer EnableAddCart;
     @JSONField(name = "AddCartUrl")
     ProductCardUrl AddCartUrl;
+    @JSONField(name = "ExtraContent")
+    String ExtraContent;
+    @JSONField(name = "ExtraContentInfo")
+    ProductExtraContentInfo ExtraContentInfo;
 }

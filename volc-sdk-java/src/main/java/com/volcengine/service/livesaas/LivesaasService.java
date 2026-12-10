@@ -922,6 +922,15 @@ public interface LivesaasService extends IBaseService {
     UpdateSingleActivityProductResponse updateSingleActivityProduct(UpdateSingleActivityProductRequest updateSingleActivityProductRequest) throws Exception;
 
     /**
+     * UpdateMultiActivityProduct
+     *
+     * @param updateMultiActivityProductRequest UpdateMultiActivityProductRequest
+     * @return UpdateMultiActivityProductResponse
+     * @throws Exception the exception
+     */
+    UpdateMultiActivityProductResponse updateMultiActivityProduct(UpdateMultiActivityProductRequest updateMultiActivityProductRequest) throws Exception;
+
+    /**
      * UpdateProductOutOfStock
      *
      * @param updateProductOutOfStockRequest UpdateProductOutOfStockRequest

@@ -163,6 +163,21 @@ public class LivesaasServiceImpl extends BaseServiceImpl implements LivesaasServ
     }
 
     @Override
+    public UpdateMultiActivityProductResponse updateMultiActivityProduct(UpdateMultiActivityProductRequest updateMultiActivityProductRequest) throws Exception {
+        RawResponse response = json(Const.UpdateMultiActivityProduct, new ArrayList<>(), JSON.toJSONString(updateMultiActivityProductRequest));
+        if (response.getCode() != SdkError.SUCCESS.getNumber()) {
+            throw response.getException();
+        }
+        UpdateMultiActivityProductResponse res = JSON.parseObject(response.getData(), UpdateMultiActivityProductResponse.class);
+        if (res.getResponseMetadata().getError() != null) {
+            ResponseMetadata meta = res.getResponseMetadata();
+            throw new Exception(meta.getRequestId() + "error: " + meta.getError().getMessage());
+        }
+        res.getResponseMetadata().setService("livesaas");
+        return res;
+    }
+
+    @Override
     public UpdateProductOutOfStockResponse updateProductOutOfStock(UpdateProductOutOfStockRequest updateProductOutOfStockRequest) throws Exception {
         RawResponse response = json(Const.UpdateProductOutOfStock, new ArrayList<>(), JSON.toJSONString(updateProductOutOfStockRequest));
         if (response.getCode() != SdkError.SUCCESS.getNumber()) {

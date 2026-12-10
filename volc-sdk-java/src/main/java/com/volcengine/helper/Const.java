@@ -405,6 +405,7 @@ public class Const {
     public static final String UpdateInPageAdvertisement = "UpdateInPageAdvertisement";
 
     public static final String UpdateSingleActivityProduct = "UpdateSingleActivityProduct";
+    public static final String UpdateMultiActivityProduct = "UpdateMultiActivityProduct";
 
     public static final String UpdateProductOutOfStock = "UpdateProductOutOfStock";
     

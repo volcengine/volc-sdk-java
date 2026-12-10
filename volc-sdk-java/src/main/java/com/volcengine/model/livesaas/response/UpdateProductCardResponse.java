@@ -1,6 +1,7 @@
 package com.volcengine.model.livesaas.response;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.beans.livesaas.ProductExtraContentInfo;
 import lombok.Data;
 import com.volcengine.model.beans.livesaas.ProductCardUrl;
 import com.volcengine.model.response.ResponseMetadata;
@@ -145,5 +146,7 @@ public class UpdateProductCardResponse {
         Integer EnableAddCart;
         @JSONField(name = "AddCartUrl")
         ProductCardUrl AddCartUrl;
+        @JSONField(name = "ExtraContentInfo")
+        ProductExtraContentInfo ExtraContentInfo;
     }
 }

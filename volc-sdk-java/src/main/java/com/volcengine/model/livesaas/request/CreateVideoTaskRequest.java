@@ -17,6 +17,10 @@ public class CreateVideoTaskRequest {
     Long ScenarioId;
     @JSONField(name = "SourceType")
     Integer SourceType;
+    @JSONField(name = "InspectStartSeconds")
+    Long InspectStartSeconds;
+    @JSONField(name = "MaxInspectDurationSeconds")
+    Long MaxInspectDurationSeconds;
     @JSONField(name = "TaskItems")
     List<VideoTaskItem> TaskItems;
     @JSONField(name = "CallbackURL")

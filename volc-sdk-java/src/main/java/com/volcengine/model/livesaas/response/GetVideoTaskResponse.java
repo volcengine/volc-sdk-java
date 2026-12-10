@@ -21,6 +21,10 @@ public class GetVideoTaskResponse {
         Long TaskId;
         @JSONField(name = "TaskName")
         String TaskName;
+        @JSONField(name = "InspectStartSeconds")
+        Long InspectStartSeconds;
+        @JSONField(name = "MaxInspectDurationSeconds")
+        Long MaxInspectDurationSeconds;
         @JSONField(name = "ProjectName")
         String ProjectName;
         @JSONField(name = "TaskType")

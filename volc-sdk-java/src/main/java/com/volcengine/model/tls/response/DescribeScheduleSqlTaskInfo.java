@@ -30,6 +30,9 @@ public class DescribeScheduleSqlTaskInfo {
     @JSONField(name = DEST_TOPIC_ID)
     private String destTopicId;
 
+    @JSONField(name = "DestProjectID")
+    private String destProjectId;
+
     @JSONField(name = REQUEST_CYCLE)
     private RequestCycle requestCycle;
 
@@ -60,7 +63,7 @@ public class DescribeScheduleSqlTaskInfo {
     @JSONField(name = SOURCE_TOPIC_NAME)
     private String sourceTopicName;
 
-    @JSONField(name = SOURCE_TOPIC_ID)
+    @JSONField(name = "SourceTopicID")
     private String sourceTopicId;
 
     @JSONField(name = PROCESS_START_TIME)

@@ -770,6 +770,19 @@ public final class PutLogRequest {
      */
     PutLogRequest.LogContentOrBuilder getContentsOrBuilder(
         int index);
+
+    /**
+     * <code>fixed32 TimeNs = 3;</code>
+     * @return Whether the timeNs field is set.
+     */
+    boolean hasTimeNs();
+    /**
+     * <code>fixed32 TimeNs = 3;</code>
+     * @return The timeNs.
+     */
+    int getTimeNs();
+
+    PutLogRequest.Log.OptionalTimeNsCase getOptionalTimeNsCase();
   }
   /**
    * Protobuf type {@code Log}
@@ -832,6 +845,11 @@ public final class PutLogRequest {
                   input.readMessage(PutLogRequest.LogContent.parser(), extensionRegistry));
               break;
             }
+            case 29: {
+              optionalTimeNs_ = input.readFixed32();
+              optionalTimeNsCase_ = 3;
+              break;
+            }
             default: {
               if (!parseUnknownField(
                   input, unknownFields, extensionRegistry, tag)) {
@@ -865,6 +883,46 @@ public final class PutLogRequest {
       return PutLogRequest.internal_static_pb_Log_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
               PutLogRequest.Log.class, PutLogRequest.Log.Builder.class);
+    }
+
+    private int optionalTimeNsCase_ = 0;
+    @SuppressWarnings("serial")
+    private java.lang.Object optionalTimeNs_;
+    public enum OptionalTimeNsCase
+        implements com.google.protobuf.Internal.EnumLite,
+            com.google.protobuf.AbstractMessage.InternalOneOfEnum {
+      TIMENS(3),
+      OPTIONALTIMENS_NOT_SET(0);
+      private final int value;
+      private OptionalTimeNsCase(int value) {
+        this.value = value;
+      }
+      /**
+       * @param value The number of the enum to look for.
+       * @return The enum associated with the given number.
+       * @deprecated Use {@link #forNumber(int)} instead.
+       */
+      @java.lang.Deprecated
+      public static OptionalTimeNsCase valueOf(int value) {
+        return forNumber(value);
+      }
+
+      public static OptionalTimeNsCase forNumber(int value) {
+        switch (value) {
+          case 3: return TIMENS;
+          case 0: return OPTIONALTIMENS_NOT_SET;
+          default: return null;
+        }
+      }
+      public int getNumber() {
+        return this.value;
+      }
+    };
+
+    public OptionalTimeNsCase
+    getOptionalTimeNsCase() {
+      return OptionalTimeNsCase.forNumber(
+          optionalTimeNsCase_);
     }
 
     public static final int TIME_FIELD_NUMBER = 1;
@@ -922,6 +980,27 @@ public final class PutLogRequest {
       return contents_.get(index);
     }
 
+    public static final int TIMENS_FIELD_NUMBER = 3;
+    /**
+     * <code>fixed32 TimeNs = 3;</code>
+     * @return Whether the timeNs field is set.
+     */
+    @java.lang.Override
+    public boolean hasTimeNs() {
+      return optionalTimeNsCase_ == 3;
+    }
+    /**
+     * <code>fixed32 TimeNs = 3;</code>
+     * @return The timeNs.
+     */
+    @java.lang.Override
+    public int getTimeNs() {
+      if (optionalTimeNsCase_ == 3) {
+        return (java.lang.Integer) optionalTimeNs_;
+      }
+      return 0;
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -942,6 +1021,9 @@ public final class PutLogRequest {
       for (int i = 0; i < contents_.size(); i++) {
         output.writeMessage(2, contents_.get(i));
       }
+      if (optionalTimeNsCase_ == 3) {
+        output.writeFixed32(3, (java.lang.Integer) optionalTimeNs_);
+      }
       unknownFields.writeTo(output);
     }
 
@@ -958,6 +1040,9 @@ public final class PutLogRequest {
       for (int i = 0; i < contents_.size(); i++) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(2, contents_.get(i));
+      }
+      if (optionalTimeNsCase_ == 3) {
+        size += com.google.protobuf.CodedOutputStream.computeFixed32Size(3, (java.lang.Integer) optionalTimeNs_);
       }
       size += unknownFields.getSerializedSize();
       memoizedSize = size;
@@ -978,6 +1063,8 @@ public final class PutLogRequest {
           != other.getTime()) return false;
       if (!getContentsList()
           .equals(other.getContentsList())) return false;
+      if (!getOptionalTimeNsCase().equals(other.getOptionalTimeNsCase())) return false;
+      if (hasTimeNs() && getTimeNs() != other.getTimeNs()) return false;
       if (!unknownFields.equals(other.unknownFields)) return false;
       return true;
     }
@@ -995,6 +1082,10 @@ public final class PutLogRequest {
       if (getContentsCount() > 0) {
         hash = (37 * hash) + CONTENTS_FIELD_NUMBER;
         hash = (53 * hash) + getContentsList().hashCode();
+      }
+      if (hasTimeNs()) {
+        hash = (37 * hash) + TIMENS_FIELD_NUMBER;
+        hash = (53 * hash) + getTimeNs();
       }
       hash = (29 * hash) + unknownFields.hashCode();
       memoizedHashCode = hash;
@@ -1131,6 +1222,8 @@ public final class PutLogRequest {
       public Builder clear() {
         super.clear();
         time_ = 0L;
+        optionalTimeNsCase_ = 0;
+        optionalTimeNs_ = null;
 
         if (contentsBuilder_ == null) {
           contents_ = java.util.Collections.emptyList();
@@ -1166,6 +1259,8 @@ public final class PutLogRequest {
         PutLogRequest.Log result = new PutLogRequest.Log(this);
         int from_bitField0_ = bitField0_;
         result.time_ = time_;
+        result.optionalTimeNsCase_ = optionalTimeNsCase_;
+        result.optionalTimeNs_ = optionalTimeNs_;
         if (contentsBuilder_ == null) {
           if (((bitField0_ & 0x00000001) != 0)) {
             contents_ = java.util.Collections.unmodifiableList(contents_);
@@ -1252,6 +1347,9 @@ public final class PutLogRequest {
             }
           }
         }
+        if (other.hasTimeNs()) {
+          setTimeNs(other.getTimeNs());
+        }
         this.mergeUnknownFields(other.unknownFields);
         onChanged();
         return this;
@@ -1280,6 +1378,21 @@ public final class PutLogRequest {
         }
         return this;
       }
+      private int optionalTimeNsCase_ = 0;
+      private java.lang.Object optionalTimeNs_;
+      public OptionalTimeNsCase
+          getOptionalTimeNsCase() {
+        return OptionalTimeNsCase.forNumber(
+            optionalTimeNsCase_);
+      }
+
+      public Builder clearOptionalTimeNs() {
+        optionalTimeNsCase_ = 0;
+        optionalTimeNs_ = null;
+        onChanged();
+        return this;
+      }
+
       private int bitField0_;
 
       private long time_ ;
@@ -1576,6 +1689,48 @@ public final class PutLogRequest {
         return super.mergeUnknownFields(unknownFields);
       }
 
+
+      /**
+       * <code>fixed32 TimeNs = 3;</code>
+       * @return Whether the timeNs field is set.
+       */
+      public boolean hasTimeNs() {
+        return optionalTimeNsCase_ == 3;
+      }
+      /**
+       * <code>fixed32 TimeNs = 3;</code>
+       * @return The timeNs.
+       */
+      public int getTimeNs() {
+        if (optionalTimeNsCase_ == 3) {
+          return (java.lang.Integer) optionalTimeNs_;
+        }
+        return 0;
+      }
+      /**
+       * <code>fixed32 TimeNs = 3;</code>
+       * @param value The timeNs to set.
+       * @return This builder for chaining.
+       */
+      public Builder setTimeNs(int value) {
+
+        optionalTimeNsCase_ = 3;
+        optionalTimeNs_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>fixed32 TimeNs = 3;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearTimeNs() {
+        if (optionalTimeNsCase_ == 3) {
+          optionalTimeNsCase_ = 0;
+          optionalTimeNs_ = null;
+          onChanged();
+        }
+        return this;
+      }
 
       // @@protoc_insertion_point(builder_scope:Log)
     }
@@ -4814,14 +4969,16 @@ public final class PutLogRequest {
   static {
     java.lang.String[] descriptorData = {
       "\n\023PutLogRequest.proto\022\002pb\"(\n\nLogContent\022" +
-      "\013\n\003Key\030\001 \001(\t\022\r\n\005Value\030\002 \001(\t\"5\n\003Log\022\014\n\004Ti" +
-      "me\030\001 \001(\003\022 \n\010Contents\030\002 \003(\0132\016.LogConte" +
-      "nt\"$\n\006LogTag\022\013\n\003Key\030\001 \001(\t\022\r\n\005Value\030\002 \001(\t" +
-      "\"u\n\010LogGroup\022\025\n\004Logs\030\001 \003(\0132\007.Log\022\016\n\006S" +
-      "ource\030\002 \001(\t\022\033\n\007LogTags\030\003 \003(\0132\n.LogTag" +
-      "\022\020\n\010FileName\030\004 \001(\t\022\023\n\013ContextFlow\030\005 \001(\t\"" +
-      "/\n\014LogGroupList\022\037\n\tLogGroups\030\001 \003(\0132\014." +
-      "LogGroupB\007Z\005./;pbb\006proto3"
+      "\013\n\003Key\030\001 \001(\t\022\r\n\005Value\030\002 \001(\t\"Y\n\003Log\022\014\n\004Ti" +
+      "me\030\001 \001(\003\022 \n\010Contents\030\002 \003(\0132\016.pb.LogConte" +
+      "nt\022\020\n\006TimeNs\030\003 \001(\007H\000B\020\n\016OptionalTimeNs\"$" +
+      "\n\006LogTag\022\013\n\003Key\030\001 \001(\t\022\r\n\005Value\030\002 \001(\t\"u\n\010" +
+      "LogGroup\022\025\n\004Logs\030\001 \003(\0132\007.pb.Log\022\016\n\006Sourc" +
+      "e\030\002 \001(\t\022\033\n\007LogTags\030\003 \003(\0132\n.pb.LogTag\022\020\n\010" +
+      "FileName\030\004 \001(\t\022\023\n\013ContextFlow\030\005 \001(\t\"/\n\014L" +
+      "ogGroupList\022\037\n\tLogGroups\030\001 \003(\0132\014.pb.LogG" +
+      "roupB3\n\033com.volcengine.model.tls.pbB\rPut" +
+      "LogRequestZ\005./;pbb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -4838,7 +4995,7 @@ public final class PutLogRequest {
     internal_static_pb_Log_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_pb_Log_descriptor,
-        new java.lang.String[] { "Time", "Contents", });
+        new java.lang.String[] { "Time", "Contents", "TimeNs", "OptionalTimeNs", });
     internal_static_pb_LogTag_descriptor =
       getDescriptor().getMessageTypes().get(2);
     internal_static_pb_LogTag_fieldAccessorTable = new

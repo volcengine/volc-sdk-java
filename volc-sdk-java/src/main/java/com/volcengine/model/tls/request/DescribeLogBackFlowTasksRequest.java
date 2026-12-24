@@ -26,10 +26,12 @@ public class DescribeLogBackFlowTasksRequest {
     @JSONField(name = ETL_TASK_ID)
     private String etlTaskId;
     @Deprecated
-    @JSONField(name = SCHEDULE_SQL_TASK_ID_UPPER, serialize = false, deserialize = false)
+    @JSONField(name = SCHEDULE_SQL_TASK_ID_UPPER, serialize = false)
     private String scheduleSQLTaskId;
     @JSONField(name = SHIPPER_ID)
     private String shipperId;
+    @JSONField(name = IAM_PROJECT_NAME, serialize = false)
+    private String iamProjectName;
 
     public Integer getPageNumber() {
         return pageNumber;

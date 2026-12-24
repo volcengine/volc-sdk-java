@@ -1,6 +1,7 @@
 package com.volcengine.model.tls.request.importtask;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.UserDefineRule;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -17,6 +18,9 @@ public class TargetInfo {
     
     @JSONField(name = LOG_SAMPLE)
     private String logSample;
+
+    @JSONField(name = USER_DEFINE_RULE)
+    private UserDefineRule userDefineRule;
     
     @JSONField(name = EXTRACT_RULE)
     private ExtractRule extractRule;

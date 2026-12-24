@@ -214,7 +214,7 @@ public class ConsumerImpl implements Consumer {
             }
         }
 
-        if (!stopExecutor(this.executor)) {
+        if (!stopExecutor(this.executor, retryWorkers)) {
             liveComponents.add("shard worker");
         } else {
             // ThreadPoolExecutor can signal TERMINATED before the ThreadFactory wrapper's
@@ -330,7 +330,7 @@ public class ConsumerImpl implements Consumer {
         return !runThread.isAlive();
     }
 
-    private boolean stopExecutor(ExecutorService service) {
+    private boolean stopExecutor(ExecutorService service, List<LogConsumer> retryWorkers) {
         if (service == null) {
             return true;
         }
@@ -344,6 +344,11 @@ public class ConsumerImpl implements Consumer {
             interrupted = true;
         }
         if (!terminated) {
+            // An interrupted processor can catch the interrupt and return normally. Close
+            // checkpoint admission before interrupting it, leaving earlier confirmations intact.
+            for (LogConsumer worker : retryWorkers) {
+                worker.closeCheckpointAdmission();
+            }
             service.shutdownNow();
             try {
                 terminated = service.awaitTermination(
@@ -499,9 +504,10 @@ public class ConsumerImpl implements Consumer {
         }
 
         List<String> invalidShards = new ArrayList<>();
-        for (String shardName: this.workerMap.keySet()) {
-            if (!shardMap.containsKey(shardName)) {
-                invalidShards.add(shardName);
+        for (Map.Entry<String, LogConsumer> entry : this.workerMap.entrySet()) {
+            if (!shardMap.containsKey(entry.getKey())) {
+                entry.getValue().revokeCheckpointOwnership();
+                invalidShards.add(entry.getKey());
             }
         }
         for (String shardName: invalidShards) {

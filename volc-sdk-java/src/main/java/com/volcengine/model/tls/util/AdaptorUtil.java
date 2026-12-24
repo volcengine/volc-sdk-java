@@ -50,11 +50,14 @@ public class AdaptorUtil {
     }
 
     public static PutLogRequest.Log logItem2PbLog(LogItem item) {
-        PutLogRequest.Log.Builder logBuilder = PutLogRequest.Log.newBuilder();
-        if (item.getTime() == 0) {
-            logBuilder.setTime(System.currentTimeMillis());
-        } else {
-            logBuilder.setTime(item.getTime());
+        long time = item.getTime();
+        return logItem2PbLog(item, time == 0 ? System.currentTimeMillis() : time);
+    }
+
+    public static PutLogRequest.Log logItem2PbLog(LogItem item, long time) {
+        PutLogRequest.Log.Builder logBuilder = PutLogRequest.Log.newBuilder().setTime(time);
+        if (item.getTimeNs() != null) {
+            logBuilder.setTimeNs(item.getTimeNs());
         }
         List<LogContent> contents = item.getContents();
         if (contents != null && contents.size() > 0) {

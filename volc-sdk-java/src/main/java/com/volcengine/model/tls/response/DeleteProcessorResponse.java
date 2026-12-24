@@ -6,8 +6,12 @@ import org.apache.http.Header;
 
 @ToString(callSuper = true)
 @NoArgsConstructor
-public class DeleteProcessorResponse extends CommonResponse {
+public class DeleteProcessorResponse extends ProcessorMessageResponse {
     public DeleteProcessorResponse(Header[] headers) {
-        super(headers);
+        super(headers, null);
+    }
+
+    public DeleteProcessorResponse(Header[] headers, byte[] data) {
+        super(headers, data);
     }
 }

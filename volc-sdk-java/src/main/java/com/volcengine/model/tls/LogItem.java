@@ -10,6 +10,7 @@ import java.util.List;
 @Data
 public class LogItem {
     private long time;
+    private Integer timeNs;
     private List<LogContent> contents;
 
     public LogItem() {

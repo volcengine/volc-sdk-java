@@ -2,6 +2,8 @@ package com.volcengine.model.tls.request;
 
 import com.volcengine.model.tls.TagInfo;
 import lombok.Data;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
@@ -28,6 +30,15 @@ public class DescribeProjectsRequest {
     String IamProjectName;
 
     List<TagInfo> Tags;
+
+    /** Topic types understood by the server: 0 (log), 1 (OLAP), 2 (metric). */
+    @Getter(AccessLevel.NONE)
+    List<Integer> topicTypes;
+
+    // Avoid colliding with older subclasses that provide a String getTopicTypes().
+    public List<Integer> topicTypeFilters() {
+        return topicTypes;
+    }
 
     /**
      * @return 分页查询时的页码。默认为 1

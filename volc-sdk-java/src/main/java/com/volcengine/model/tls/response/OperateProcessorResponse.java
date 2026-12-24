@@ -6,8 +6,12 @@ import org.apache.http.Header;
 
 @ToString(callSuper = true)
 @NoArgsConstructor
-public class OperateProcessorResponse extends CommonResponse {
+public class OperateProcessorResponse extends ProcessorMessageResponse {
     public OperateProcessorResponse(Header[] headers) {
-        super(headers);
+        super(headers, null);
+    }
+
+    public OperateProcessorResponse(Header[] headers, byte[] data) {
+        super(headers, data);
     }
 }

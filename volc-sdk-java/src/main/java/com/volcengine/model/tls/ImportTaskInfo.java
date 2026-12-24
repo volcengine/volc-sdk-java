@@ -1,6 +1,8 @@
 package com.volcengine.model.tls;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.request.importtask.ImportSourceInfo;
+import com.volcengine.model.tls.request.importtask.TargetInfo;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -48,8 +50,33 @@ public class ImportTaskInfo {
     /**
      * 导入任务状态
      */
-    @JSONField(name = "status")
+    @JSONField(name = "status", deserialize = false)
     private String status;
+
+    private Integer statusCode;
+
+    @JSONField(name = SOURCE_TYPE)
+    private String sourceType;
+
+    @JSONField(name = IMPORT_SOURCE_INFO)
+    private ImportSourceInfo importSourceInfo;
+
+    @JSONField(name = TARGET_INFO)
+    private TargetInfo targetInfo;
+
+    @JSONField(name = "TaskStatistics")
+    private ImportTaskStatistics taskStatistics;
+
+    @JSONField(serialize = false)
+    public Integer getStatusCode() {
+        return statusCode;
+    }
+
+    @JSONField(name = "status", serialize = false)
+    public void setStatusCode(Object status) {
+        this.status = status == null ? null : status.toString();
+        this.statusCode = status instanceof Number ? ((Number) status).intValue() : null;
+    }
 
     /**
      * 导入任务创建时间

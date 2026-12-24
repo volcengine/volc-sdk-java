@@ -658,7 +658,7 @@ public class TLSHttpUtil extends BaseServiceImpl {
                     }
             ));
             put(com.volcengine.model.tls.Const.DESCRIBE_CURSOR_TIME,
-                    jsonApiInfo(Const.GET, com.volcengine.model.tls.Const.DESCRIBE_CURSOR_TIME));
+                    jsonApiInfo(Const.POST, com.volcengine.model.tls.Const.DESCRIBE_CURSOR_TIME));
             put(com.volcengine.model.tls.Const.CONSUME_LOGS, new ApiInfo(
                     new HashMap<String, Object>() {
                         {
@@ -689,6 +689,18 @@ public class TLSHttpUtil extends BaseServiceImpl {
                         }
                     }
             ));
+            put(com.volcengine.model.tls.Const.MANUAL_MERGE_SHARD,
+                    jsonApiInfo(Const.POST, com.volcengine.model.tls.Const.MANUAL_MERGE_SHARD));
+            put(com.volcengine.model.tls.Const.CREATE_SCHEDULE_SQL_TASK,
+                    jsonApiInfo(Const.POST, com.volcengine.model.tls.Const.CREATE_SCHEDULE_SQL_TASK));
+            put(com.volcengine.model.tls.Const.DELETE_SCHEDULE_SQL_TASK,
+                    jsonApiInfo(Const.DELETE, com.volcengine.model.tls.Const.DELETE_SCHEDULE_SQL_TASK));
+            put(com.volcengine.model.tls.Const.DESCRIBE_SCHEDULE_SQL_TASK,
+                    jsonApiInfo(Const.GET, com.volcengine.model.tls.Const.DESCRIBE_SCHEDULE_SQL_TASK));
+            put(com.volcengine.model.tls.Const.DESCRIBE_SCHEDULE_SQL_TASKS,
+                    jsonApiInfo(Const.GET, com.volcengine.model.tls.Const.DESCRIBE_SCHEDULE_SQL_TASKS));
+            put(com.volcengine.model.tls.Const.SEARCH_TRACES,
+                    jsonApiInfo(Const.POST, com.volcengine.model.tls.Const.SEARCH_TRACES));
             put(com.volcengine.model.tls.Const.MANUAL_SHARD_SPLIT, new ApiInfo(
                     new HashMap<String, Object>() {
                         {
@@ -1141,7 +1153,7 @@ public class TLSHttpUtil extends BaseServiceImpl {
             put(com.volcengine.model.tls.Const.DESCRIBE_TRACE, new ApiInfo(
                     new HashMap<String, Object>() {
                         {
-                            put(Const.Method, Const.GET);
+                            put(Const.Method, Const.POST);
                             put(Const.Path, com.volcengine.model.tls.Const.DESCRIBE_TRACE);
                             put(Const.Query, new ArrayList<NameValuePair>() {
                             });

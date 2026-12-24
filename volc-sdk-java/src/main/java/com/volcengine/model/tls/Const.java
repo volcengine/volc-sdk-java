@@ -82,6 +82,7 @@ public class Const {
     public static final String ANONYMOUS_IDENTITY_HEADER = "x-tls-anonymous-identity";
     public static final String SEARCH_LOGS = "/SearchLogs";
     public static final String MANUAL_SHARD_SPLIT = "/ManualShardSplit";
+    public static final String MANUAL_MERGE_SHARD = "/ManualMergeShard";
     //alarm and group
     public static final String CREATE_ALARM = "/CreateAlarm";
     public static final String MODIFY_ALARM = "/ModifyAlarm";

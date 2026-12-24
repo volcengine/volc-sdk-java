@@ -49,9 +49,6 @@ public class ModifyImportTaskRequest {
         if (this.status == null) {
             return false;
         }
-        if (this.projectID == null || this.projectID.isEmpty()) {
-            return false;
-        }
         if (this.topicID == null || this.topicID.isEmpty()) {
             return false;
         }

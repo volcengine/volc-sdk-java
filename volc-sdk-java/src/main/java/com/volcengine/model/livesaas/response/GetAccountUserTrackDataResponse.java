@@ -20,6 +20,10 @@ public class GetAccountUserTrackDataResponse {
         UserTrackDataItemAPI UserTrackData;
         @JSONField(name = "FilterUserTrack")
         UserTrackDataItemAPI FilterUserTrack;
+        @JSONField(name = "ScrollId")
+        String ScrollId;
+        @JSONField(name = "TotalCount")
+        Long TotalCount;
     }
 
     @Data
@@ -54,6 +58,10 @@ public class GetAccountUserTrackDataResponse {
         Integer WatchDurationLive;
         @JSONField(name = "CheckInCount")
         Long CheckInCount;
+        @JSONField(name = "UserId")
+        Long UserId;
+        @JSONField(name = "WatchType")
+        String WatchType;
     }
 
     @Data

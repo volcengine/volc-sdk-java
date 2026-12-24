@@ -7,6 +7,7 @@ import com.volcengine.model.tls.LogBackFlowScheduleSqlTaskInfo;
 import com.volcengine.model.tls.LogBackFlowShipperToTosInfo;
 import com.volcengine.model.tls.LogBackFlowShipperToAgentLoopInfo;
 import com.volcengine.model.tls.LogBackFlowTaskSource;
+import com.volcengine.model.tls.TargetResource;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -30,7 +31,7 @@ public class CreateLogBackFlowTaskRequest {
     @JSONField(name = QUERY_PARAMS)
     private LogBackFlowQueryParams queryParams;
     @Deprecated
-    @JSONField(name = SCHEDULE_SQL_TASK_INFO, serialize = false, deserialize = false)
+    @JSONField(name = SCHEDULE_SQL_TASK_INFO, serialize = false)
     private LogBackFlowScheduleSqlTaskInfo scheduleSqlTaskInfo;
     @JSONField(name = SHIPPER_TO_TOS_INFO)
     private LogBackFlowShipperToTosInfo shipperToTosInfo;
@@ -149,13 +150,13 @@ public class CreateLogBackFlowTaskRequest {
     }
 
     private boolean isValidEtlTaskInfo() {
-        return this.etlTaskInfo != null
-                && this.etlTaskInfo.getScript() != null && !this.etlTaskInfo.getScript().isEmpty()
-                && this.etlTaskInfo.getTargetResources() != null
-                && this.etlTaskInfo.getTargetResources().size() == 1
-                && this.etlTaskInfo.getTargetResources().get(0).getAlias() != null
-                && !this.etlTaskInfo.getTargetResources().get(0).getAlias().isEmpty()
-                && this.etlTaskInfo.getTargetResources().get(0).getTopicId() != null
-                && !this.etlTaskInfo.getTargetResources().get(0).getTopicId().isEmpty();
+        if (this.etlTaskInfo == null || this.etlTaskInfo.getScript() == null || this.etlTaskInfo.getScript().isEmpty()
+                || this.etlTaskInfo.getTargetResources() == null || this.etlTaskInfo.getTargetResources().size() != 1) {
+            return false;
+        }
+        TargetResource target = this.etlTaskInfo.getTargetResources().get(0);
+        return target != null && target.getAlias() != null && !target.getAlias().isEmpty()
+                && target.getTopicId() != null && !target.getTopicId().isEmpty()
+                && target.getRoleTrn() == null;
     }
 }

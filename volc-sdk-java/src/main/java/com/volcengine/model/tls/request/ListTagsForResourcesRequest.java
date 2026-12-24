@@ -13,11 +13,17 @@ import java.util.List;
 @NoArgsConstructor
 public final class ListTagsForResourcesRequest {
 
+    private static final int DEFAULT_MAX_RESULTS = 100;
+
     /**
      * Maximum number of results to return.
      */
     @JSONField(name = "MaxResults")
-    private Integer maxResults = 100;
+    private Integer maxResults = DEFAULT_MAX_RESULTS;
+
+    public Integer getMaxResults() {
+        return maxResults == null ? DEFAULT_MAX_RESULTS : maxResults;
+    }
 
     /**
      * Pagination token from a previous response.

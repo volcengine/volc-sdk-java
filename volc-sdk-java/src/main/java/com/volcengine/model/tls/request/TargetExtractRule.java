@@ -1,6 +1,8 @@
 package com.volcengine.model.tls.request;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.FilterKeyRegex;
+import com.volcengine.model.tls.LogTemplate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -46,4 +48,16 @@ public class TargetExtractRule {
     
     @JSONField(name = TIME_SAMPLE)
     private String timeSample;
+
+    @JSONField(name = LOG_REGEX)
+    private String logRegex;
+
+    @JSONField(name = FILTER_KEY_REGEX)
+    private List<FilterKeyRegex> filterKeyRegex;
+
+    @JSONField(name = LOG_TEMPLATE)
+    private LogTemplate logTemplate;
+
+    @JSONField(name = ENABLE_NANOSECOND)
+    private Boolean enableNanosecond;
 }

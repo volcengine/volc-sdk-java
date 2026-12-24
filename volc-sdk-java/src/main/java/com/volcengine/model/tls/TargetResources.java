@@ -29,4 +29,16 @@ public class TargetResources {
     
     @JSONField(name = ROLE_TRN)
     private String roleTrn;
+
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
+
+    @JSONField(name = "ProxyPoint")
+    private String proxyPoint;
+
+    @JSONField(name = ENDPOINT)
+    private String endpoint;
+
+    @JSONField(name = "EnableMedia")
+    private Boolean enableMedia;
 }

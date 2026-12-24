@@ -3,6 +3,7 @@ package com.volcengine.model.tls.request;
 import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import static com.volcengine.model.tls.Const.*;
 
@@ -21,6 +22,7 @@ public class KafkaSourceInfo {
     @JSONField(name = ENCODE)
     private String encode;
     
+    @ToString.Exclude
     @JSONField(name = PASSWORD)
     private String password;
     

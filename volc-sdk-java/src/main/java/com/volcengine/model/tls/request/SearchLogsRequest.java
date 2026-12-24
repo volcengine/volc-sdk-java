@@ -40,8 +40,9 @@ public class SearchLogsRequest {
     @JSONField(name = ACCURATE_QUERY)
     private Boolean accurateQuery;
 
+    /** 深翻页偏移量，支持服务端的 64 位整数范围。 */
     @JSONField(name = OFFSET)
-    private Integer offset;
+    private Long offsetLong;
 
     @JSONField(name = MUST_COMPLETE)
     private Boolean mustComplete;
@@ -177,16 +178,19 @@ public class SearchLogsRequest {
 
     /**
      * @return 深翻页偏移量
+     * @throws ArithmeticException 偏移量超出 Integer 范围时，请使用 {@link #getOffsetLong()}
      */
+    @JSONField(serialize = false, deserialize = false)
     public Integer getOffset() {
-        return offset;
+        return offsetLong == null ? null : Math.toIntExact(offsetLong);
     }
 
     /**
      * @param offset 深翻页偏移量
      */
+    @JSONField(serialize = false, deserialize = false)
     public void setOffset(Integer offset) {
-        this.offset = offset;
+        this.offsetLong = offset == null ? null : offset.longValue();
     }
 
     /**
@@ -221,7 +225,8 @@ public class SearchLogsRequest {
      * @return 检验必填参数，true 合法，false 不合法
      */
     public boolean CheckValidation() {
-        return this.topicId != null && this.query != null && this.startTime != null && this.endTime != null;
+        return (this.topicId != null || (this.regionTopics != null && !this.regionTopics.isEmpty()))
+                && this.query != null && this.startTime != null && this.endTime != null;
     }
 
     /**

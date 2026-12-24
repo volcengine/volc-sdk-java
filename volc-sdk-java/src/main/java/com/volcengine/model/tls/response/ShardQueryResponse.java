@@ -27,6 +27,10 @@ public class ShardQueryResponse {
      */
     @JSONField(name = "ModifyTime")
     private String modifyTime;
+
+    /** The last time this shard accepted writes. */
+    @JSONField(name = "StopWriteTime")
+    private String stopWriteTime;
     
     /**
      * 分区ID.

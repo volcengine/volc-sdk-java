@@ -3,6 +3,9 @@ package com.volcengine.model.tls.request;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.volcengine.model.tls.EncryptConf;
 import lombok.Data;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 import static com.volcengine.model.tls.Const.*;
@@ -34,6 +37,10 @@ public class ModifyTopicRequest {
     Boolean logPublicIP;
     @JSONField(name = ENABLE_HOT_TTL)
     boolean enableHotTtl;
+    @JSONField(serialize = false)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private boolean enableHotTtlSpecified;
     @JSONField(name = HOT_TTL)
     Integer hotTtl;
     @JSONField(name = COLD_TTL)
@@ -42,6 +49,16 @@ public class ModifyTopicRequest {
     Integer archiveTtl;
     @JSONField(name = KMS_ENCRYPT_CONF)
     EncryptConf encryptConf;
+
+    /** Preserve the primitive setter while recording an explicitly supplied false value. */
+    public void setEnableHotTtl(boolean enableHotTtl) {
+        this.enableHotTtl = enableHotTtl;
+        this.enableHotTtlSpecified = true;
+    }
+
+    public boolean hotTtlSpecified() {
+        return enableHotTtlSpecified;
+    }
 
     /**
      * @return 日志主题 ID

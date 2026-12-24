@@ -77,7 +77,7 @@ public class DescribeLogContextRequest {
     }
 
     /**
-     * @param source 日志来源主机 IP
+     * @param source 日志来源主机 IP，省略时由服务端处理
      */
     public void setSource(String source) {
         this.source = source;
@@ -115,7 +115,7 @@ public class DescribeLogContextRequest {
      * @return 检验必填参数，true合法false不合法
      */
     public boolean CheckValidation() {
-        if (this.topicId == null || this.contextFlow == null || this.packageOffset == null || this.source == null) {
+        if (this.topicId == null || this.contextFlow == null || this.packageOffset == null) {
             return false;
         }
         return true;

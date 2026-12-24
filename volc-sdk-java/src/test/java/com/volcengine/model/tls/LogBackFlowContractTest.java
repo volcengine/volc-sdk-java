@@ -38,8 +38,10 @@ public class LogBackFlowContractTest {
 
     @Test
     public void retiredScheduleSqlRequestFieldIsRejectedAndNeverSerialized() {
-        CreateLogBackFlowTaskRequest request = new CreateLogBackFlowTaskRequest();
-        request.setScheduleSqlTaskInfo(new LogBackFlowScheduleSqlTaskInfo());
+        CreateLogBackFlowTaskRequest request = JSON.parseObject(
+                "{\"ScheduleSqlTaskInfo\":{\"DestTopicID\":\"legacy-topic\"}}", CreateLogBackFlowTaskRequest.class);
+        Assert.assertNotNull(request.getScheduleSqlTaskInfo());
+        Assert.assertEquals("legacy-topic", request.getScheduleSqlTaskInfo().getDestTopicId());
         Assert.assertFalse(request.CheckValidation());
         Assert.assertFalse(JSON.parseObject(JSON.toJSONString(request)).containsKey("ScheduleSqlTaskInfo"));
     }
@@ -52,6 +54,10 @@ public class LogBackFlowContractTest {
         Assert.assertTrue(request.CheckValidation());
         Assert.assertEquals(Const.LOG_BACK_FLOW_STATUS_DONE, request.getStatus());
         Assert.assertEquals("etl-task-id", request.getEtlTaskId());
+        DescribeLogBackFlowTasksRequest legacy = JSON.parseObject(
+                "{\"ScheduleSQLTaskId\":\"old-task\"}", DescribeLogBackFlowTasksRequest.class);
+        Assert.assertEquals("old-task", legacy.getScheduleSQLTaskId());
+        Assert.assertFalse(legacy.CheckValidation());
     }
 
     @Test
@@ -68,9 +74,16 @@ public class LogBackFlowContractTest {
         Assert.assertFalse("empty QueryParams.Fields must be rejected", request.CheckValidation());
 
         request.setQueryParams(null);
+        etl.getTargetResources().get(0).setRoleTrn("");
+        Assert.assertFalse("explicit RoleTrn is invalid", request.CheckValidation());
+        etl.getTargetResources().get(0).setRoleTrn(null);
         request.setShipperToTosInfo(new LogBackFlowShipperToTosInfo());
         request.setShipperToAgentLoopInfo(new LogBackFlowShipperToAgentLoopInfo());
         Assert.assertFalse(request.CheckValidation());
+        ModifyLogBackFlowTaskRequest legacy = JSON.parseObject(
+                "{\"TaskId\":\"old-task\",\"ScheduleSqlTaskInfo\":{}}", ModifyLogBackFlowTaskRequest.class);
+        Assert.assertNotNull(legacy.getScheduleSqlTaskInfo());
+        Assert.assertFalse(legacy.CheckValidation());
     }
 
     @Test

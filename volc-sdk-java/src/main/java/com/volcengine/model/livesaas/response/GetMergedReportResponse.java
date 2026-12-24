@@ -102,6 +102,7 @@ public class GetMergedReportResponse {
 
     @Data
     public static class MachineDetail {
+        // 机审记录类型：1系统敏感词 2自定义敏感词 3豆包文本大模型 4豆包图片大模型 5OCR文字 6OCR滚动字幕 9OCR敏感词
         @JSONField(name = "MachineType")
         Integer MachineType;
         @JSONField(name = "AnalysisTexts")
@@ -116,6 +117,32 @@ public class GetMergedReportResponse {
         List<OCRTextRecognitionResult> OCRTextRecognitionResults;
         @JSONField(name = "OCRBottomSubtitleResults")
         List<OCRBottomSubtitleResult> OCRBottomSubtitleResults;
+        @JSONField(name = "OCRSensitiveResults")
+        List<OCRSensitiveResult> OCRSensitiveResults;
+    }
+
+    @Data
+    public static class OCRSensitiveResult {
+        @JSONField(name = "MessageId")
+        Long MessageId;
+        // 单帧截图签名链接（不合并相邻帧）。
+        @JSONField(name = "ImageURL")
+        String ImageURL;
+        @JSONField(name = "StartTime")
+        Long StartTime;
+        @JSONField(name = "AbsoluteStartTime")
+        Long AbsoluteStartTime;
+        // 检测方向：0正向（出现敏感词触发），1负向（未出现敏感词触发）。
+        @JSONField(name = "PositiveOrNegative")
+        Integer PositiveOrNegative;
+        // 命中/未出现敏感词列表，最多返回 10 个。
+        @JSONField(name = "SensitiveWords")
+        List<String> SensitiveWords;
+        // 命中/未出现敏感词总数 N。
+        @JSONField(name = "SensitiveWordCount")
+        Integer SensitiveWordCount;
+        @JSONField(name = "Description")
+        String Description;
     }
 
     @Data
@@ -221,6 +248,18 @@ public class GetMergedReportResponse {
         String VoiceReplaceExecutionStatus;
         @JSONField(name = "VoiceReplaceExecutionDetail")
         VoiceReplaceExecutionDetail VoiceReplaceExecutionDetail;
+        // 检测方向：0正向（缺省默认），1负向（未出现敏感词触发）。
+        @JSONField(name = "PositiveOrNegative")
+        Integer PositiveOrNegative;
+        // 负向未出现敏感词列表，最多返回 10 个；正向缺省。
+        @JSONField(name = "SensitiveWords")
+        List<String> SensitiveWords;
+        // 负向未出现敏感词总数 N；正向缺省。
+        @JSONField(name = "SensitiveWordCount")
+        Integer SensitiveWordCount;
+        // 负向触发原因文案；正向缺省。
+        @JSONField(name = "Description")
+        String Description;
     }
 
     @Data

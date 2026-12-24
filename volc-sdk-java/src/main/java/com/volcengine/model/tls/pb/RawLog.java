@@ -34,7 +34,7 @@ public final class RawLog {
      * <code>string CompressType = 3;</code>
      * @return The compressType.
      */
-    String getCompressType();
+    java.lang.String getCompressType();
     /**
      * <code>string CompressType = 3;</code>
      * @return The bytes for compressType.
@@ -46,7 +46,7 @@ public final class RawLog {
      * <code>string Cursor = 4;</code>
      * @return The cursor.
      */
-    String getCursor();
+    java.lang.String getCursor();
     /**
      * <code>string Cursor = 4;</code>
      * @return The bytes for cursor.
@@ -65,6 +65,40 @@ public final class RawLog {
      * @return The logCount.
      */
     int getLogCount();
+
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    int getExtendFieldsCount();
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    boolean containsExtendFields(
+        java.lang.String key);
+    /**
+     * Use {@link #getExtendFieldsMap()} instead.
+     */
+    @java.lang.Deprecated
+    java.util.Map<java.lang.String, java.lang.String>
+    getExtendFields();
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    java.util.Map<java.lang.String, java.lang.String>
+    getExtendFieldsMap();
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    /* nullable */
+java.lang.String getExtendFieldsOrDefault(
+        java.lang.String key,
+        /* nullable */
+java.lang.String defaultValue);
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    java.lang.String getExtendFieldsOrThrow(
+        java.lang.String key);
   }
   /**
    * Protobuf type {@code com.volcengine.model.tls.RawLogGroupList}
@@ -84,24 +118,36 @@ public final class RawLog {
       data_ = com.google.protobuf.ByteString.EMPTY;
     }
 
-    @Override
+    @java.lang.Override
     @SuppressWarnings({"unused"})
-    protected Object newInstance(
+    protected java.lang.Object newInstance(
         UnusedPrivateParameter unused) {
       return new RawLogGroupList();
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
+      return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
     }
 
-    @Override
-    protected FieldAccessorTable
+    @SuppressWarnings({"rawtypes"})
+    @java.lang.Override
+    protected com.google.protobuf.MapField internalGetMapField(
+        int number) {
+      switch (number) {
+        case 7:
+          return internalGetExtendFields();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
+    @java.lang.Override
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable
+      return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              RawLogGroupList.class, Builder.class);
+              com.volcengine.model.tls.pb.RawLog.RawLogGroupList.class, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder.class);
     }
 
     public static final int ORIGINLEN_FIELD_NUMBER = 1;
@@ -110,7 +156,7 @@ public final class RawLog {
      * <code>int32 OriginLen = 1;</code>
      * @return The originLen.
      */
-    @Override
+    @java.lang.Override
     public int getOriginLen() {
       return originLen_;
     }
@@ -121,27 +167,27 @@ public final class RawLog {
      * <code>int64 LogArriveTime = 2;</code>
      * @return The logArriveTime.
      */
-    @Override
+    @java.lang.Override
     public long getLogArriveTime() {
       return logArriveTime_;
     }
 
     public static final int COMPRESSTYPE_FIELD_NUMBER = 3;
     @SuppressWarnings("serial")
-    private volatile Object compressType_ = "";
+    private volatile java.lang.Object compressType_ = "";
     /**
      * <code>string CompressType = 3;</code>
      * @return The compressType.
      */
-    @Override
-    public String getCompressType() {
-      Object ref = compressType_;
-      if (ref instanceof String) {
-        return (String) ref;
+    @java.lang.Override
+    public java.lang.String getCompressType() {
+      java.lang.Object ref = compressType_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
-        String s = bs.toStringUtf8();
+        java.lang.String s = bs.toStringUtf8();
         compressType_ = s;
         return s;
       }
@@ -150,14 +196,14 @@ public final class RawLog {
      * <code>string CompressType = 3;</code>
      * @return The bytes for compressType.
      */
-    @Override
+    @java.lang.Override
     public com.google.protobuf.ByteString
         getCompressTypeBytes() {
-      Object ref = compressType_;
-      if (ref instanceof String) {
+      java.lang.Object ref = compressType_;
+      if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
-                (String) ref);
+                (java.lang.String) ref);
         compressType_ = b;
         return b;
       } else {
@@ -167,20 +213,20 @@ public final class RawLog {
 
     public static final int CURSOR_FIELD_NUMBER = 4;
     @SuppressWarnings("serial")
-    private volatile Object cursor_ = "";
+    private volatile java.lang.Object cursor_ = "";
     /**
      * <code>string Cursor = 4;</code>
      * @return The cursor.
      */
-    @Override
-    public String getCursor() {
-      Object ref = cursor_;
-      if (ref instanceof String) {
-        return (String) ref;
+    @java.lang.Override
+    public java.lang.String getCursor() {
+      java.lang.Object ref = cursor_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
-        String s = bs.toStringUtf8();
+        java.lang.String s = bs.toStringUtf8();
         cursor_ = s;
         return s;
       }
@@ -189,14 +235,14 @@ public final class RawLog {
      * <code>string Cursor = 4;</code>
      * @return The bytes for cursor.
      */
-    @Override
+    @java.lang.Override
     public com.google.protobuf.ByteString
         getCursorBytes() {
-      Object ref = cursor_;
-      if (ref instanceof String) {
+      java.lang.Object ref = cursor_;
+      if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
-                (String) ref);
+                (java.lang.String) ref);
         cursor_ = b;
         return b;
       } else {
@@ -210,7 +256,7 @@ public final class RawLog {
      * <code>bytes Data = 5;</code>
      * @return The data.
      */
-    @Override
+    @java.lang.Override
     public com.google.protobuf.ByteString getData() {
       return data_;
     }
@@ -221,13 +267,92 @@ public final class RawLog {
      * <code>int32 LogCount = 6;</code>
      * @return The logCount.
      */
-    @Override
+    @java.lang.Override
     public int getLogCount() {
       return logCount_;
     }
 
+    public static final int EXTENDFIELDS_FIELD_NUMBER = 7;
+    private static final class ExtendFieldsDefaultEntryHolder {
+      static final com.google.protobuf.MapEntry<
+          java.lang.String, java.lang.String> defaultEntry =
+              com.google.protobuf.MapEntry
+              .<java.lang.String, java.lang.String>newDefaultInstance(
+                  com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_descriptor,
+                  com.google.protobuf.WireFormat.FieldType.STRING,
+                  "",
+                  com.google.protobuf.WireFormat.FieldType.STRING,
+                  "");
+    }
+    @SuppressWarnings("serial")
+    private com.google.protobuf.MapField<
+        java.lang.String, java.lang.String> extendFields_;
+    private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+    internalGetExtendFields() {
+      if (extendFields_ == null) {
+        return com.google.protobuf.MapField.emptyMapField(
+            ExtendFieldsDefaultEntryHolder.defaultEntry);
+      }
+      return extendFields_;
+    }
+    public int getExtendFieldsCount() {
+      return internalGetExtendFields().getMap().size();
+    }
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    @java.lang.Override
+    public boolean containsExtendFields(
+        java.lang.String key) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      return internalGetExtendFields().getMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getExtendFieldsMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, java.lang.String> getExtendFields() {
+      return getExtendFieldsMap();
+    }
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, java.lang.String> getExtendFieldsMap() {
+      return internalGetExtendFields().getMap();
+    }
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+java.lang.String getExtendFieldsOrDefault(
+        java.lang.String key,
+        /* nullable */
+java.lang.String defaultValue) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      java.util.Map<java.lang.String, java.lang.String> map =
+          internalGetExtendFields().getMap();
+      return map.containsKey(key) ? map.get(key) : defaultValue;
+    }
+    /**
+     * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+     */
+    @java.lang.Override
+    public java.lang.String getExtendFieldsOrThrow(
+        java.lang.String key) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      java.util.Map<java.lang.String, java.lang.String> map =
+          internalGetExtendFields().getMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return map.get(key);
+    }
+
     private byte memoizedIsInitialized = -1;
-    @Override
+    @java.lang.Override
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
       if (isInitialized == 1) return true;
@@ -237,7 +362,7 @@ public final class RawLog {
       return true;
     }
 
-    @Override
+    @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       if (originLen_ != 0) {
@@ -258,10 +383,16 @@ public final class RawLog {
       if (logCount_ != 0) {
         output.writeInt32(6, logCount_);
       }
+      com.google.protobuf.GeneratedMessageV3
+        .serializeStringMapTo(
+          output,
+          internalGetExtendFields(),
+          ExtendFieldsDefaultEntryHolder.defaultEntry,
+          7);
       getUnknownFields().writeTo(output);
     }
 
-    @Override
+    @java.lang.Override
     public int getSerializedSize() {
       int size = memoizedSize;
       if (size != -1) return size;
@@ -289,20 +420,30 @@ public final class RawLog {
         size += com.google.protobuf.CodedOutputStream
           .computeInt32Size(6, logCount_);
       }
+      for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
+           : internalGetExtendFields().getMap().entrySet()) {
+        com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
+        extendFields__ = ExtendFieldsDefaultEntryHolder.defaultEntry.newBuilderForType()
+            .setKey(entry.getKey())
+            .setValue(entry.getValue())
+            .build();
+        size += com.google.protobuf.CodedOutputStream
+            .computeMessageSize(7, extendFields__);
+      }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
       return size;
     }
 
-    @Override
-    public boolean equals(final Object obj) {
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
       if (obj == this) {
        return true;
       }
-      if (!(obj instanceof RawLogGroupList)) {
+      if (!(obj instanceof com.volcengine.model.tls.pb.RawLog.RawLogGroupList)) {
         return super.equals(obj);
       }
-      RawLogGroupList other = (RawLogGroupList) obj;
+      com.volcengine.model.tls.pb.RawLog.RawLogGroupList other = (com.volcengine.model.tls.pb.RawLog.RawLogGroupList) obj;
 
       if (getOriginLen()
           != other.getOriginLen()) return false;
@@ -316,11 +457,13 @@ public final class RawLog {
           .equals(other.getData())) return false;
       if (getLogCount()
           != other.getLogCount()) return false;
+      if (!internalGetExtendFields().equals(
+          other.internalGetExtendFields())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
 
-    @Override
+    @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -340,49 +483,53 @@ public final class RawLog {
       hash = (53 * hash) + getData().hashCode();
       hash = (37 * hash) + LOGCOUNT_FIELD_NUMBER;
       hash = (53 * hash) + getLogCount();
+      if (!internalGetExtendFields().getMap().isEmpty()) {
+        hash = (37 * hash) + EXTENDFIELDS_FIELD_NUMBER;
+        hash = (53 * hash) + internalGetExtendFields().hashCode();
+      }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
     }
 
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         java.nio.ByteBuffer data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         java.nio.ByteBuffer data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         com.google.protobuf.ByteString data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         com.google.protobuf.ByteString data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupList parseFrom(byte[] data)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(byte[] data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         byte[] data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupList parseFrom(java.io.InputStream input)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -390,26 +537,26 @@ public final class RawLog {
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
 
-    public static RawLogGroupList parseDelimitedFrom(java.io.InputStream input)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseDelimitedFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input);
     }
 
-    public static RawLogGroupList parseDelimitedFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseDelimitedFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         com.google.protobuf.CodedInputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static RawLogGroupList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList parseFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -417,23 +564,23 @@ public final class RawLog {
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
 
-    @Override
+    @java.lang.Override
     public Builder newBuilderForType() { return newBuilder(); }
     public static Builder newBuilder() {
       return DEFAULT_INSTANCE.toBuilder();
     }
-    public static Builder newBuilder(RawLogGroupList prototype) {
+    public static Builder newBuilder(com.volcengine.model.tls.pb.RawLog.RawLogGroupList prototype) {
       return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
-    @Override
+    @java.lang.Override
     public Builder toBuilder() {
       return this == DEFAULT_INSTANCE
           ? new Builder() : new Builder().mergeFrom(this);
     }
 
-    @Override
+    @java.lang.Override
     protected Builder newBuilderForType(
-        BuilderParent parent) {
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
       Builder builder = new Builder(parent);
       return builder;
     }
@@ -443,18 +590,40 @@ public final class RawLog {
     public static final class Builder extends
         com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
         // @@protoc_insertion_point(builder_implements:com.volcengine.model.tls.RawLogGroupList)
-        RawLogGroupListOrBuilder {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
       }
 
-      @Override
-      protected FieldAccessorTable
+      @SuppressWarnings({"rawtypes"})
+      protected com.google.protobuf.MapField internalGetMapField(
+          int number) {
+        switch (number) {
+          case 7:
+            return internalGetExtendFields();
+          default:
+            throw new RuntimeException(
+                "Invalid map field number: " + number);
+        }
+      }
+      @SuppressWarnings({"rawtypes"})
+      protected com.google.protobuf.MapField internalGetMutableMapField(
+          int number) {
+        switch (number) {
+          case 7:
+            return internalGetMutableExtendFields();
+          default:
+            throw new RuntimeException(
+                "Invalid map field number: " + number);
+        }
+      }
+      @java.lang.Override
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable
             .ensureFieldAccessorsInitialized(
-                RawLogGroupList.class, Builder.class);
+                com.volcengine.model.tls.pb.RawLog.RawLogGroupList.class, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder.class);
       }
 
       // Construct using com.volcengine.model.tls.pb.RawLog.RawLogGroupList.newBuilder()
@@ -463,11 +632,11 @@ public final class RawLog {
       }
 
       private Builder(
-          BuilderParent parent) {
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
         super(parent);
 
       }
-      @Override
+      @java.lang.Override
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
@@ -477,38 +646,39 @@ public final class RawLog {
         cursor_ = "";
         data_ = com.google.protobuf.ByteString.EMPTY;
         logCount_ = 0;
+        internalGetMutableExtendFields().clear();
         return this;
       }
 
-      @Override
+      @java.lang.Override
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor;
       }
 
-      @Override
-      public RawLogGroupList getDefaultInstanceForType() {
-        return RawLogGroupList.getDefaultInstance();
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList getDefaultInstanceForType() {
+        return com.volcengine.model.tls.pb.RawLog.RawLogGroupList.getDefaultInstance();
       }
 
-      @Override
-      public RawLogGroupList build() {
-        RawLogGroupList result = buildPartial();
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList build() {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupList result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
         return result;
       }
 
-      @Override
-      public RawLogGroupList buildPartial() {
-        RawLogGroupList result = new RawLogGroupList(this);
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList buildPartial() {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupList result = new com.volcengine.model.tls.pb.RawLog.RawLogGroupList(this);
         if (bitField0_ != 0) { buildPartial0(result); }
         onBuilt();
         return result;
       }
 
-      private void buildPartial0(RawLogGroupList result) {
+      private void buildPartial0(com.volcengine.model.tls.pb.RawLog.RawLogGroupList result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
           result.originLen_ = originLen_;
@@ -528,52 +698,56 @@ public final class RawLog {
         if (((from_bitField0_ & 0x00000020) != 0)) {
           result.logCount_ = logCount_;
         }
+        if (((from_bitField0_ & 0x00000040) != 0)) {
+          result.extendFields_ = internalGetExtendFields();
+          result.extendFields_.makeImmutable();
+        }
       }
 
-      @Override
+      @java.lang.Override
       public Builder clone() {
         return super.clone();
       }
-      @Override
+      @java.lang.Override
       public Builder setField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          Object value) {
+          java.lang.Object value) {
         return super.setField(field, value);
       }
-      @Override
+      @java.lang.Override
       public Builder clearField(
           com.google.protobuf.Descriptors.FieldDescriptor field) {
         return super.clearField(field);
       }
-      @Override
+      @java.lang.Override
       public Builder clearOneof(
           com.google.protobuf.Descriptors.OneofDescriptor oneof) {
         return super.clearOneof(oneof);
       }
-      @Override
+      @java.lang.Override
       public Builder setRepeatedField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          int index, Object value) {
+          int index, java.lang.Object value) {
         return super.setRepeatedField(field, index, value);
       }
-      @Override
+      @java.lang.Override
       public Builder addRepeatedField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          Object value) {
+          java.lang.Object value) {
         return super.addRepeatedField(field, value);
       }
-      @Override
+      @java.lang.Override
       public Builder mergeFrom(com.google.protobuf.Message other) {
-        if (other instanceof RawLogGroupList) {
-          return mergeFrom((RawLogGroupList)other);
+        if (other instanceof com.volcengine.model.tls.pb.RawLog.RawLogGroupList) {
+          return mergeFrom((com.volcengine.model.tls.pb.RawLog.RawLogGroupList)other);
         } else {
           super.mergeFrom(other);
           return this;
         }
       }
 
-      public Builder mergeFrom(RawLogGroupList other) {
-        if (other == RawLogGroupList.getDefaultInstance()) return this;
+      public Builder mergeFrom(com.volcengine.model.tls.pb.RawLog.RawLogGroupList other) {
+        if (other == com.volcengine.model.tls.pb.RawLog.RawLogGroupList.getDefaultInstance()) return this;
         if (other.getOriginLen() != 0) {
           setOriginLen(other.getOriginLen());
         }
@@ -596,23 +770,26 @@ public final class RawLog {
         if (other.getLogCount() != 0) {
           setLogCount(other.getLogCount());
         }
+        internalGetMutableExtendFields().mergeFrom(
+            other.internalGetExtendFields());
+        bitField0_ |= 0x00000040;
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
       }
 
-      @Override
+      @java.lang.Override
       public final boolean isInitialized() {
         return true;
       }
 
-      @Override
+      @java.lang.Override
       public Builder mergeFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
         if (extensionRegistry == null) {
-          throw new NullPointerException();
+          throw new java.lang.NullPointerException();
         }
         try {
           boolean done = false;
@@ -652,6 +829,15 @@ public final class RawLog {
                 bitField0_ |= 0x00000020;
                 break;
               } // case 48
+              case 58: {
+                com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
+                extendFields__ = input.readMessage(
+                    ExtendFieldsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+                internalGetMutableExtendFields().getMutableMap().put(
+                    extendFields__.getKey(), extendFields__.getValue());
+                bitField0_ |= 0x00000040;
+                break;
+              } // case 58
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -674,7 +860,7 @@ public final class RawLog {
        * <code>int32 OriginLen = 1;</code>
        * @return The originLen.
        */
-      @Override
+      @java.lang.Override
       public int getOriginLen() {
         return originLen_;
       }
@@ -706,7 +892,7 @@ public final class RawLog {
        * <code>int64 LogArriveTime = 2;</code>
        * @return The logArriveTime.
        */
-      @Override
+      @java.lang.Override
       public long getLogArriveTime() {
         return logArriveTime_;
       }
@@ -733,21 +919,21 @@ public final class RawLog {
         return this;
       }
 
-      private Object compressType_ = "";
+      private java.lang.Object compressType_ = "";
       /**
        * <code>string CompressType = 3;</code>
        * @return The compressType.
        */
-      public String getCompressType() {
-        Object ref = compressType_;
-        if (!(ref instanceof String)) {
+      public java.lang.String getCompressType() {
+        java.lang.Object ref = compressType_;
+        if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
-          String s = bs.toStringUtf8();
+          java.lang.String s = bs.toStringUtf8();
           compressType_ = s;
           return s;
         } else {
-          return (String) ref;
+          return (java.lang.String) ref;
         }
       }
       /**
@@ -756,11 +942,11 @@ public final class RawLog {
        */
       public com.google.protobuf.ByteString
           getCompressTypeBytes() {
-        Object ref = compressType_;
+        java.lang.Object ref = compressType_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
-                  (String) ref);
+                  (java.lang.String) ref);
           compressType_ = b;
           return b;
         } else {
@@ -773,7 +959,7 @@ public final class RawLog {
        * @return This builder for chaining.
        */
       public Builder setCompressType(
-          String value) {
+          java.lang.String value) {
         if (value == null) { throw new NullPointerException(); }
         compressType_ = value;
         bitField0_ |= 0x00000004;
@@ -805,21 +991,21 @@ public final class RawLog {
         return this;
       }
 
-      private Object cursor_ = "";
+      private java.lang.Object cursor_ = "";
       /**
        * <code>string Cursor = 4;</code>
        * @return The cursor.
        */
-      public String getCursor() {
-        Object ref = cursor_;
-        if (!(ref instanceof String)) {
+      public java.lang.String getCursor() {
+        java.lang.Object ref = cursor_;
+        if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
-          String s = bs.toStringUtf8();
+          java.lang.String s = bs.toStringUtf8();
           cursor_ = s;
           return s;
         } else {
-          return (String) ref;
+          return (java.lang.String) ref;
         }
       }
       /**
@@ -828,11 +1014,11 @@ public final class RawLog {
        */
       public com.google.protobuf.ByteString
           getCursorBytes() {
-        Object ref = cursor_;
+        java.lang.Object ref = cursor_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
-                  (String) ref);
+                  (java.lang.String) ref);
           cursor_ = b;
           return b;
         } else {
@@ -845,7 +1031,7 @@ public final class RawLog {
        * @return This builder for chaining.
        */
       public Builder setCursor(
-          String value) {
+          java.lang.String value) {
         if (value == null) { throw new NullPointerException(); }
         cursor_ = value;
         bitField0_ |= 0x00000008;
@@ -882,7 +1068,7 @@ public final class RawLog {
        * <code>bytes Data = 5;</code>
        * @return The data.
        */
-      @Override
+      @java.lang.Override
       public com.google.protobuf.ByteString getData() {
         return data_;
       }
@@ -914,7 +1100,7 @@ public final class RawLog {
        * <code>int32 LogCount = 6;</code>
        * @return The logCount.
        */
-      @Override
+      @java.lang.Override
       public int getLogCount() {
         return logCount_;
       }
@@ -940,13 +1126,140 @@ public final class RawLog {
         onChanged();
         return this;
       }
-      @Override
+
+      private com.google.protobuf.MapField<
+          java.lang.String, java.lang.String> extendFields_;
+      private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+          internalGetExtendFields() {
+        if (extendFields_ == null) {
+          return com.google.protobuf.MapField.emptyMapField(
+              ExtendFieldsDefaultEntryHolder.defaultEntry);
+        }
+        return extendFields_;
+      }
+      private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+          internalGetMutableExtendFields() {
+        if (extendFields_ == null) {
+          extendFields_ = com.google.protobuf.MapField.newMapField(
+              ExtendFieldsDefaultEntryHolder.defaultEntry);
+        }
+        if (!extendFields_.isMutable()) {
+          extendFields_ = extendFields_.copy();
+        }
+        bitField0_ |= 0x00000040;
+        onChanged();
+        return extendFields_;
+      }
+      public int getExtendFieldsCount() {
+        return internalGetExtendFields().getMap().size();
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      @java.lang.Override
+      public boolean containsExtendFields(
+          java.lang.String key) {
+        if (key == null) { throw new NullPointerException("map key"); }
+        return internalGetExtendFields().getMap().containsKey(key);
+      }
+      /**
+       * Use {@link #getExtendFieldsMap()} instead.
+       */
+      @java.lang.Override
+      @java.lang.Deprecated
+      public java.util.Map<java.lang.String, java.lang.String> getExtendFields() {
+        return getExtendFieldsMap();
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      @java.lang.Override
+      public java.util.Map<java.lang.String, java.lang.String> getExtendFieldsMap() {
+        return internalGetExtendFields().getMap();
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      @java.lang.Override
+      public /* nullable */
+java.lang.String getExtendFieldsOrDefault(
+          java.lang.String key,
+          /* nullable */
+java.lang.String defaultValue) {
+        if (key == null) { throw new NullPointerException("map key"); }
+        java.util.Map<java.lang.String, java.lang.String> map =
+            internalGetExtendFields().getMap();
+        return map.containsKey(key) ? map.get(key) : defaultValue;
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      @java.lang.Override
+      public java.lang.String getExtendFieldsOrThrow(
+          java.lang.String key) {
+        if (key == null) { throw new NullPointerException("map key"); }
+        java.util.Map<java.lang.String, java.lang.String> map =
+            internalGetExtendFields().getMap();
+        if (!map.containsKey(key)) {
+          throw new java.lang.IllegalArgumentException();
+        }
+        return map.get(key);
+      }
+      public Builder clearExtendFields() {
+        bitField0_ = (bitField0_ & ~0x00000040);
+        internalGetMutableExtendFields().getMutableMap()
+            .clear();
+        return this;
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      public Builder removeExtendFields(
+          java.lang.String key) {
+        if (key == null) { throw new NullPointerException("map key"); }
+        internalGetMutableExtendFields().getMutableMap()
+            .remove(key);
+        return this;
+      }
+      /**
+       * Use alternate mutation accessors instead.
+       */
+      @java.lang.Deprecated
+      public java.util.Map<java.lang.String, java.lang.String>
+          getMutableExtendFields() {
+        bitField0_ |= 0x00000040;
+        return internalGetMutableExtendFields().getMutableMap();
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      public Builder putExtendFields(
+          java.lang.String key,
+          java.lang.String value) {
+        if (key == null) { throw new NullPointerException("map key"); }
+        if (value == null) { throw new NullPointerException("map value"); }
+        internalGetMutableExtendFields().getMutableMap()
+            .put(key, value);
+        bitField0_ |= 0x00000040;
+        return this;
+      }
+      /**
+       * <code>map&lt;string, string&gt; ExtendFields = 7;</code>
+       */
+      public Builder putAllExtendFields(
+          java.util.Map<java.lang.String, java.lang.String> values) {
+        internalGetMutableExtendFields().getMutableMap()
+            .putAll(values);
+        bitField0_ |= 0x00000040;
+        return this;
+      }
+      @java.lang.Override
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.setUnknownFields(unknownFields);
       }
 
-      @Override
+      @java.lang.Override
       public final Builder mergeUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.mergeUnknownFields(unknownFields);
@@ -957,18 +1270,18 @@ public final class RawLog {
     }
 
     // @@protoc_insertion_point(class_scope:com.volcengine.model.tls.RawLogGroupList)
-    private static final RawLogGroupList DEFAULT_INSTANCE;
+    private static final com.volcengine.model.tls.pb.RawLog.RawLogGroupList DEFAULT_INSTANCE;
     static {
-      DEFAULT_INSTANCE = new RawLogGroupList();
+      DEFAULT_INSTANCE = new com.volcengine.model.tls.pb.RawLog.RawLogGroupList();
     }
 
-    public static RawLogGroupList getDefaultInstance() {
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupList getDefaultInstance() {
       return DEFAULT_INSTANCE;
     }
 
     private static final com.google.protobuf.Parser<RawLogGroupList>
         PARSER = new com.google.protobuf.AbstractParser<RawLogGroupList>() {
-      @Override
+      @java.lang.Override
       public RawLogGroupList parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
@@ -992,13 +1305,13 @@ public final class RawLog {
       return PARSER;
     }
 
-    @Override
+    @java.lang.Override
     public com.google.protobuf.Parser<RawLogGroupList> getParserForType() {
       return PARSER;
     }
 
-    @Override
-    public RawLogGroupList getDefaultInstanceForType() {
+    @java.lang.Override
+    public com.volcengine.model.tls.pb.RawLog.RawLogGroupList getDefaultInstanceForType() {
       return DEFAULT_INSTANCE;
     }
 
@@ -1011,12 +1324,12 @@ public final class RawLog {
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    java.util.List<RawLogGroupList>
+    java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList>
         getRawLogGroupListsList();
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    RawLogGroupList getRawLogGroupLists(int index);
+    com.volcengine.model.tls.pb.RawLog.RawLogGroupList getRawLogGroupLists(int index);
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
@@ -1024,12 +1337,12 @@ public final class RawLog {
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    java.util.List<? extends RawLogGroupListOrBuilder>
+    java.util.List<? extends com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder>
         getRawLogGroupListsOrBuilderList();
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
+    com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
         int index);
   }
   /**
@@ -1048,69 +1361,69 @@ public final class RawLog {
       rawLogGroupLists_ = java.util.Collections.emptyList();
     }
 
-    @Override
+    @java.lang.Override
     @SuppressWarnings({"unused"})
-    protected Object newInstance(
+    protected java.lang.Object newInstance(
         UnusedPrivateParameter unused) {
       return new RawLogGroupListList();
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
+      return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
     }
 
-    @Override
-    protected FieldAccessorTable
+    @java.lang.Override
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_fieldAccessorTable
+      return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              RawLogGroupListList.class, Builder.class);
+              com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.class, com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.Builder.class);
     }
 
     public static final int RAWLOGGROUPLISTS_FIELD_NUMBER = 1;
     @SuppressWarnings("serial")
-    private java.util.List<RawLogGroupList> rawLogGroupLists_;
+    private java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList> rawLogGroupLists_;
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    @Override
-    public java.util.List<RawLogGroupList> getRawLogGroupListsList() {
+    @java.lang.Override
+    public java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList> getRawLogGroupListsList() {
       return rawLogGroupLists_;
     }
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    @Override
-    public java.util.List<? extends RawLogGroupListOrBuilder>
+    @java.lang.Override
+    public java.util.List<? extends com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder>
         getRawLogGroupListsOrBuilderList() {
       return rawLogGroupLists_;
     }
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    @Override
+    @java.lang.Override
     public int getRawLogGroupListsCount() {
       return rawLogGroupLists_.size();
     }
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    @Override
-    public RawLogGroupList getRawLogGroupLists(int index) {
+    @java.lang.Override
+    public com.volcengine.model.tls.pb.RawLog.RawLogGroupList getRawLogGroupLists(int index) {
       return rawLogGroupLists_.get(index);
     }
     /**
      * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
      */
-    @Override
-    public RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
+    @java.lang.Override
+    public com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
         int index) {
       return rawLogGroupLists_.get(index);
     }
 
     private byte memoizedIsInitialized = -1;
-    @Override
+    @java.lang.Override
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
       if (isInitialized == 1) return true;
@@ -1120,7 +1433,7 @@ public final class RawLog {
       return true;
     }
 
-    @Override
+    @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       for (int i = 0; i < rawLogGroupLists_.size(); i++) {
@@ -1129,7 +1442,7 @@ public final class RawLog {
       getUnknownFields().writeTo(output);
     }
 
-    @Override
+    @java.lang.Override
     public int getSerializedSize() {
       int size = memoizedSize;
       if (size != -1) return size;
@@ -1144,15 +1457,15 @@ public final class RawLog {
       return size;
     }
 
-    @Override
-    public boolean equals(final Object obj) {
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
       if (obj == this) {
        return true;
       }
-      if (!(obj instanceof RawLogGroupListList)) {
+      if (!(obj instanceof com.volcengine.model.tls.pb.RawLog.RawLogGroupListList)) {
         return super.equals(obj);
       }
-      RawLogGroupListList other = (RawLogGroupListList) obj;
+      com.volcengine.model.tls.pb.RawLog.RawLogGroupListList other = (com.volcengine.model.tls.pb.RawLog.RawLogGroupListList) obj;
 
       if (!getRawLogGroupListsList()
           .equals(other.getRawLogGroupListsList())) return false;
@@ -1160,7 +1473,7 @@ public final class RawLog {
       return true;
     }
 
-    @Override
+    @java.lang.Override
     public int hashCode() {
       if (memoizedHashCode != 0) {
         return memoizedHashCode;
@@ -1176,44 +1489,44 @@ public final class RawLog {
       return hash;
     }
 
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         java.nio.ByteBuffer data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         java.nio.ByteBuffer data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         com.google.protobuf.ByteString data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         com.google.protobuf.ByteString data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupListList parseFrom(byte[] data)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(byte[] data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         byte[] data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static RawLogGroupListList parseFrom(java.io.InputStream input)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -1221,26 +1534,26 @@ public final class RawLog {
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
 
-    public static RawLogGroupListList parseDelimitedFrom(java.io.InputStream input)
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseDelimitedFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input);
     }
 
-    public static RawLogGroupListList parseDelimitedFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseDelimitedFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         com.google.protobuf.CodedInputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static RawLogGroupListList parseFrom(
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList parseFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -1248,23 +1561,23 @@ public final class RawLog {
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
 
-    @Override
+    @java.lang.Override
     public Builder newBuilderForType() { return newBuilder(); }
     public static Builder newBuilder() {
       return DEFAULT_INSTANCE.toBuilder();
     }
-    public static Builder newBuilder(RawLogGroupListList prototype) {
+    public static Builder newBuilder(com.volcengine.model.tls.pb.RawLog.RawLogGroupListList prototype) {
       return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
-    @Override
+    @java.lang.Override
     public Builder toBuilder() {
       return this == DEFAULT_INSTANCE
           ? new Builder() : new Builder().mergeFrom(this);
     }
 
-    @Override
+    @java.lang.Override
     protected Builder newBuilderForType(
-        BuilderParent parent) {
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
       Builder builder = new Builder(parent);
       return builder;
     }
@@ -1274,18 +1587,18 @@ public final class RawLog {
     public static final class Builder extends
         com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
         // @@protoc_insertion_point(builder_implements:com.volcengine.model.tls.RawLogGroupListList)
-        RawLogGroupListListOrBuilder {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupListListOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
       }
 
-      @Override
-      protected FieldAccessorTable
+      @java.lang.Override
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_fieldAccessorTable
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_fieldAccessorTable
             .ensureFieldAccessorsInitialized(
-                RawLogGroupListList.class, Builder.class);
+                com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.class, com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.Builder.class);
       }
 
       // Construct using com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.newBuilder()
@@ -1294,11 +1607,11 @@ public final class RawLog {
       }
 
       private Builder(
-          BuilderParent parent) {
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
         super(parent);
 
       }
-      @Override
+      @java.lang.Override
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
@@ -1312,36 +1625,36 @@ public final class RawLog {
         return this;
       }
 
-      @Override
+      @java.lang.Override
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
+        return com.volcengine.model.tls.pb.RawLog.internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
       }
 
-      @Override
-      public RawLogGroupListList getDefaultInstanceForType() {
-        return RawLogGroupListList.getDefaultInstance();
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupListList getDefaultInstanceForType() {
+        return com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.getDefaultInstance();
       }
 
-      @Override
-      public RawLogGroupListList build() {
-        RawLogGroupListList result = buildPartial();
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupListList build() {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupListList result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
         return result;
       }
 
-      @Override
-      public RawLogGroupListList buildPartial() {
-        RawLogGroupListList result = new RawLogGroupListList(this);
+      @java.lang.Override
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupListList buildPartial() {
+        com.volcengine.model.tls.pb.RawLog.RawLogGroupListList result = new com.volcengine.model.tls.pb.RawLog.RawLogGroupListList(this);
         buildPartialRepeatedFields(result);
         if (bitField0_ != 0) { buildPartial0(result); }
         onBuilt();
         return result;
       }
 
-      private void buildPartialRepeatedFields(RawLogGroupListList result) {
+      private void buildPartialRepeatedFields(com.volcengine.model.tls.pb.RawLog.RawLogGroupListList result) {
         if (rawLogGroupListsBuilder_ == null) {
           if (((bitField0_ & 0x00000001) != 0)) {
             rawLogGroupLists_ = java.util.Collections.unmodifiableList(rawLogGroupLists_);
@@ -1353,54 +1666,54 @@ public final class RawLog {
         }
       }
 
-      private void buildPartial0(RawLogGroupListList result) {
+      private void buildPartial0(com.volcengine.model.tls.pb.RawLog.RawLogGroupListList result) {
         int from_bitField0_ = bitField0_;
       }
 
-      @Override
+      @java.lang.Override
       public Builder clone() {
         return super.clone();
       }
-      @Override
+      @java.lang.Override
       public Builder setField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          Object value) {
+          java.lang.Object value) {
         return super.setField(field, value);
       }
-      @Override
+      @java.lang.Override
       public Builder clearField(
           com.google.protobuf.Descriptors.FieldDescriptor field) {
         return super.clearField(field);
       }
-      @Override
+      @java.lang.Override
       public Builder clearOneof(
           com.google.protobuf.Descriptors.OneofDescriptor oneof) {
         return super.clearOneof(oneof);
       }
-      @Override
+      @java.lang.Override
       public Builder setRepeatedField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          int index, Object value) {
+          int index, java.lang.Object value) {
         return super.setRepeatedField(field, index, value);
       }
-      @Override
+      @java.lang.Override
       public Builder addRepeatedField(
           com.google.protobuf.Descriptors.FieldDescriptor field,
-          Object value) {
+          java.lang.Object value) {
         return super.addRepeatedField(field, value);
       }
-      @Override
+      @java.lang.Override
       public Builder mergeFrom(com.google.protobuf.Message other) {
-        if (other instanceof RawLogGroupListList) {
-          return mergeFrom((RawLogGroupListList)other);
+        if (other instanceof com.volcengine.model.tls.pb.RawLog.RawLogGroupListList) {
+          return mergeFrom((com.volcengine.model.tls.pb.RawLog.RawLogGroupListList)other);
         } else {
           super.mergeFrom(other);
           return this;
         }
       }
 
-      public Builder mergeFrom(RawLogGroupListList other) {
-        if (other == RawLogGroupListList.getDefaultInstance()) return this;
+      public Builder mergeFrom(com.volcengine.model.tls.pb.RawLog.RawLogGroupListList other) {
+        if (other == com.volcengine.model.tls.pb.RawLog.RawLogGroupListList.getDefaultInstance()) return this;
         if (rawLogGroupListsBuilder_ == null) {
           if (!other.rawLogGroupLists_.isEmpty()) {
             if (rawLogGroupLists_.isEmpty()) {
@@ -1432,18 +1745,18 @@ public final class RawLog {
         return this;
       }
 
-      @Override
+      @java.lang.Override
       public final boolean isInitialized() {
         return true;
       }
 
-      @Override
+      @java.lang.Override
       public Builder mergeFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
         if (extensionRegistry == null) {
-          throw new NullPointerException();
+          throw new java.lang.NullPointerException();
         }
         try {
           boolean done = false;
@@ -1454,9 +1767,9 @@ public final class RawLog {
                 done = true;
                 break;
               case 10: {
-                RawLogGroupList m =
+                com.volcengine.model.tls.pb.RawLog.RawLogGroupList m =
                     input.readMessage(
-                        RawLogGroupList.parser(),
+                        com.volcengine.model.tls.pb.RawLog.RawLogGroupList.parser(),
                         extensionRegistry);
                 if (rawLogGroupListsBuilder_ == null) {
                   ensureRawLogGroupListsIsMutable();
@@ -1483,22 +1796,22 @@ public final class RawLog {
       }
       private int bitField0_;
 
-      private java.util.List<RawLogGroupList> rawLogGroupLists_ =
+      private java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList> rawLogGroupLists_ =
         java.util.Collections.emptyList();
       private void ensureRawLogGroupListsIsMutable() {
         if (!((bitField0_ & 0x00000001) != 0)) {
-          rawLogGroupLists_ = new java.util.ArrayList<RawLogGroupList>(rawLogGroupLists_);
+          rawLogGroupLists_ = new java.util.ArrayList<com.volcengine.model.tls.pb.RawLog.RawLogGroupList>(rawLogGroupLists_);
           bitField0_ |= 0x00000001;
          }
       }
 
       private com.google.protobuf.RepeatedFieldBuilderV3<
-          RawLogGroupList, RawLogGroupList.Builder, RawLogGroupListOrBuilder> rawLogGroupListsBuilder_;
+          com.volcengine.model.tls.pb.RawLog.RawLogGroupList, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder, com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder> rawLogGroupListsBuilder_;
 
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public java.util.List<RawLogGroupList> getRawLogGroupListsList() {
+      public java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList> getRawLogGroupListsList() {
         if (rawLogGroupListsBuilder_ == null) {
           return java.util.Collections.unmodifiableList(rawLogGroupLists_);
         } else {
@@ -1518,7 +1831,7 @@ public final class RawLog {
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public RawLogGroupList getRawLogGroupLists(int index) {
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList getRawLogGroupLists(int index) {
         if (rawLogGroupListsBuilder_ == null) {
           return rawLogGroupLists_.get(index);
         } else {
@@ -1529,7 +1842,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder setRawLogGroupLists(
-          int index, RawLogGroupList value) {
+          int index, com.volcengine.model.tls.pb.RawLog.RawLogGroupList value) {
         if (rawLogGroupListsBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
@@ -1546,7 +1859,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder setRawLogGroupLists(
-          int index, RawLogGroupList.Builder builderForValue) {
+          int index, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder builderForValue) {
         if (rawLogGroupListsBuilder_ == null) {
           ensureRawLogGroupListsIsMutable();
           rawLogGroupLists_.set(index, builderForValue.build());
@@ -1559,7 +1872,7 @@ public final class RawLog {
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public Builder addRawLogGroupLists(RawLogGroupList value) {
+      public Builder addRawLogGroupLists(com.volcengine.model.tls.pb.RawLog.RawLogGroupList value) {
         if (rawLogGroupListsBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
@@ -1576,7 +1889,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder addRawLogGroupLists(
-          int index, RawLogGroupList value) {
+          int index, com.volcengine.model.tls.pb.RawLog.RawLogGroupList value) {
         if (rawLogGroupListsBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
@@ -1593,7 +1906,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder addRawLogGroupLists(
-          RawLogGroupList.Builder builderForValue) {
+          com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder builderForValue) {
         if (rawLogGroupListsBuilder_ == null) {
           ensureRawLogGroupListsIsMutable();
           rawLogGroupLists_.add(builderForValue.build());
@@ -1607,7 +1920,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder addRawLogGroupLists(
-          int index, RawLogGroupList.Builder builderForValue) {
+          int index, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder builderForValue) {
         if (rawLogGroupListsBuilder_ == null) {
           ensureRawLogGroupListsIsMutable();
           rawLogGroupLists_.add(index, builderForValue.build());
@@ -1621,7 +1934,7 @@ public final class RawLog {
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
       public Builder addAllRawLogGroupLists(
-          Iterable<? extends RawLogGroupList> values) {
+          java.lang.Iterable<? extends com.volcengine.model.tls.pb.RawLog.RawLogGroupList> values) {
         if (rawLogGroupListsBuilder_ == null) {
           ensureRawLogGroupListsIsMutable();
           com.google.protobuf.AbstractMessageLite.Builder.addAll(
@@ -1661,14 +1974,14 @@ public final class RawLog {
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public RawLogGroupList.Builder getRawLogGroupListsBuilder(
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder getRawLogGroupListsBuilder(
           int index) {
         return getRawLogGroupListsFieldBuilder().getBuilder(index);
       }
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder getRawLogGroupListsOrBuilder(
           int index) {
         if (rawLogGroupListsBuilder_ == null) {
           return rawLogGroupLists_.get(index);  } else {
@@ -1678,7 +1991,7 @@ public final class RawLog {
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public java.util.List<? extends RawLogGroupListOrBuilder>
+      public java.util.List<? extends com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder>
            getRawLogGroupListsOrBuilderList() {
         if (rawLogGroupListsBuilder_ != null) {
           return rawLogGroupListsBuilder_.getMessageOrBuilderList();
@@ -1689,31 +2002,31 @@ public final class RawLog {
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public RawLogGroupList.Builder addRawLogGroupListsBuilder() {
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder addRawLogGroupListsBuilder() {
         return getRawLogGroupListsFieldBuilder().addBuilder(
-            RawLogGroupList.getDefaultInstance());
+            com.volcengine.model.tls.pb.RawLog.RawLogGroupList.getDefaultInstance());
       }
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public RawLogGroupList.Builder addRawLogGroupListsBuilder(
+      public com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder addRawLogGroupListsBuilder(
           int index) {
         return getRawLogGroupListsFieldBuilder().addBuilder(
-            index, RawLogGroupList.getDefaultInstance());
+            index, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.getDefaultInstance());
       }
       /**
        * <code>repeated .com.volcengine.model.tls.RawLogGroupList RawLogGroupLists = 1;</code>
        */
-      public java.util.List<RawLogGroupList.Builder>
+      public java.util.List<com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder>
            getRawLogGroupListsBuilderList() {
         return getRawLogGroupListsFieldBuilder().getBuilderList();
       }
       private com.google.protobuf.RepeatedFieldBuilderV3<
-          RawLogGroupList, RawLogGroupList.Builder, RawLogGroupListOrBuilder>
+          com.volcengine.model.tls.pb.RawLog.RawLogGroupList, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder, com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder>
           getRawLogGroupListsFieldBuilder() {
         if (rawLogGroupListsBuilder_ == null) {
           rawLogGroupListsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
-              RawLogGroupList, RawLogGroupList.Builder, RawLogGroupListOrBuilder>(
+              com.volcengine.model.tls.pb.RawLog.RawLogGroupList, com.volcengine.model.tls.pb.RawLog.RawLogGroupList.Builder, com.volcengine.model.tls.pb.RawLog.RawLogGroupListOrBuilder>(
                   rawLogGroupLists_,
                   ((bitField0_ & 0x00000001) != 0),
                   getParentForChildren(),
@@ -1722,13 +2035,13 @@ public final class RawLog {
         }
         return rawLogGroupListsBuilder_;
       }
-      @Override
+      @java.lang.Override
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.setUnknownFields(unknownFields);
       }
 
-      @Override
+      @java.lang.Override
       public final Builder mergeUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.mergeUnknownFields(unknownFields);
@@ -1739,18 +2052,18 @@ public final class RawLog {
     }
 
     // @@protoc_insertion_point(class_scope:com.volcengine.model.tls.RawLogGroupListList)
-    private static final RawLogGroupListList DEFAULT_INSTANCE;
+    private static final com.volcengine.model.tls.pb.RawLog.RawLogGroupListList DEFAULT_INSTANCE;
     static {
-      DEFAULT_INSTANCE = new RawLogGroupListList();
+      DEFAULT_INSTANCE = new com.volcengine.model.tls.pb.RawLog.RawLogGroupListList();
     }
 
-    public static RawLogGroupListList getDefaultInstance() {
+    public static com.volcengine.model.tls.pb.RawLog.RawLogGroupListList getDefaultInstance() {
       return DEFAULT_INSTANCE;
     }
 
     private static final com.google.protobuf.Parser<RawLogGroupListList>
         PARSER = new com.google.protobuf.AbstractParser<RawLogGroupListList>() {
-      @Override
+      @java.lang.Override
       public RawLogGroupListList parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
@@ -1774,13 +2087,13 @@ public final class RawLog {
       return PARSER;
     }
 
-    @Override
+    @java.lang.Override
     public com.google.protobuf.Parser<RawLogGroupListList> getParserForType() {
       return PARSER;
     }
 
-    @Override
-    public RawLogGroupListList getDefaultInstanceForType() {
+    @java.lang.Override
+    public com.volcengine.model.tls.pb.RawLog.RawLogGroupListList getDefaultInstanceForType() {
       return DEFAULT_INSTANCE;
     }
 
@@ -1791,6 +2104,11 @@ public final class RawLog {
   private static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_descriptor;
+  private static final
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor;
   private static final 
@@ -1804,15 +2122,19 @@ public final class RawLog {
   private static  com.google.protobuf.Descriptors.FileDescriptor
       descriptor;
   static {
-    String[] descriptorData = {
+    java.lang.String[] descriptorData = {
       "\n\025RawLogGroupList.proto\022\030com.volcengine." +
-      "model.tls\"\201\001\n\017RawLogGroupList\022\021\n\tOriginL" +
+      "model.tls\"\211\002\n\017RawLogGroupList\022\021\n\tOriginL" +
       "en\030\001 \001(\005\022\025\n\rLogArriveTime\030\002 \001(\003\022\024\n\014Compr" +
       "essType\030\003 \001(\t\022\016\n\006Cursor\030\004 \001(\t\022\014\n\004Data\030\005 " +
-      "\001(\014\022\020\n\010LogCount\030\006 \001(\005\"Z\n\023RawLogGroupList" +
-      "List\022C\n\020RawLogGroupLists\030\001 \003(\0132).com.vol" +
-      "cengine.model.tls.RawLogGroupListB%\n\033com" +
-      ".volcengine.model.tls.pbB\006RawLogb\006proto3"
+      "\001(\014\022\020\n\010LogCount\030\006 \001(\005\022Q\n\014ExtendFields\030\007 " +
+      "\003(\0132;.com.volcengine.model.tls.RawLogGro" +
+      "upList.ExtendFieldsEntry\0323\n\021ExtendFields" +
+      "Entry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001(\t:\0028\001\"Z\n" +
+      "\023RawLogGroupListList\022C\n\020RawLogGroupLists" +
+      "\030\001 \003(\0132).com.volcengine.model.tls.RawLog" +
+      "GroupListB%\n\033com.volcengine.model.tls.pb" +
+      "B\006RawLogb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -1823,13 +2145,19 @@ public final class RawLog {
     internal_static_com_volcengine_model_tls_RawLogGroupList_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor,
-        new String[] { "OriginLen", "LogArriveTime", "CompressType", "Cursor", "Data", "LogCount", });
+        new java.lang.String[] { "OriginLen", "LogArriveTime", "CompressType", "Cursor", "Data", "LogCount", "ExtendFields", });
+    internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_descriptor =
+      internal_static_com_volcengine_model_tls_RawLogGroupList_descriptor.getNestedTypes().get(0);
+    internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_com_volcengine_model_tls_RawLogGroupList_ExtendFieldsEntry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
     internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_com_volcengine_model_tls_RawLogGroupListList_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_volcengine_model_tls_RawLogGroupListList_descriptor,
-        new String[] { "RawLogGroupLists", });
+        new java.lang.String[] { "RawLogGroupLists", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

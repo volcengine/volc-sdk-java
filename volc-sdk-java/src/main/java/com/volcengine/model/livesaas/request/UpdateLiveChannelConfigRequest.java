@@ -43,4 +43,19 @@ public class UpdateLiveChannelConfigRequest {
 
     @JSONField(name = "LineLanguage")
     String LineLanguage;
+
+    @JSONField(name = "ResolutionMappings")
+    ResolutionMappings ResolutionMappings;
+
+    @Data
+    public static class ResolutionMappings {
+        @JSONField(name = "Bd")
+        String Bd;
+        @JSONField(name = "Uhd")
+        String Uhd;
+        @JSONField(name = "Hd")
+        String Hd;
+        @JSONField(name = "Sd")
+        String Sd;
+    }
 }

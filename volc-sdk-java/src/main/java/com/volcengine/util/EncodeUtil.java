@@ -88,6 +88,9 @@ public class EncodeUtil {
             final byte[] buf = new byte[4 * 1024];
             while (!decompressor.finished()) {
                 int count = decompressor.inflate(buf);
+                if (count == 0 && !decompressor.finished()) {
+                    throw new DataFormatException("Incomplete or invalid zlib stream");
+                }
                 bos.write(buf, 0, count);
             }
             return bos.toByteArray();

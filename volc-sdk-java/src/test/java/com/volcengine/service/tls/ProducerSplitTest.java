@@ -68,6 +68,34 @@ public class ProducerSplitTest {
     }
 
     @Test
+    public void existingProducerNanosecondPathRemainsReadable() throws Exception {
+        ProducerConfig config = new ProducerConfig("http://endpoint", "region", "ak", "sk", null);
+        config.setEnableNanosecond(true);
+        ProducerImpl producer = new ProducerImpl(config);
+        try {
+            PutLogRequest.Log generated = PutLogRequest.Log.newBuilder().addContents(
+                    PutLogRequest.LogContent.newBuilder().setKey("message").setValue("legacy")).build();
+            producer.sendLog(null, "topic", "source", "file", generated, null);
+            LogItem explicit = new LogItem(1700000000123L);
+            explicit.setTimeNs(0);
+            explicit.addContent("message", "explicit zero");
+            producer.sendLogV2(null, "topic", "source", "file", explicit, null);
+
+            List<PutLogRequest.LogGroup> groups = collectGroups(getDispatcher(producer));
+            Assert.assertEquals(2, groups.size());
+            PutLogRequest.Log legacy = PutLogRequest.Log.parseFrom(groups.get(0).getLogs(0).toByteArray());
+            Assert.assertTrue(legacy.getTime() > 0);
+            Assert.assertTrue(legacy.hasTimeNs());
+            Assert.assertTrue(legacy.getTimeNs() >= 0 && legacy.getTimeNs() < 1000000);
+            PutLogRequest.Log persisted = PutLogRequest.Log.parseFrom(groups.get(1).getLogs(0).toByteArray());
+            Assert.assertTrue(persisted.hasTimeNs());
+            Assert.assertEquals(0, persisted.getTimeNs());
+        } finally {
+            producer.closeNow();
+        }
+    }
+
+    @Test
     public void testSplitByCount() throws Exception {
         ProducerImpl producer = newProducer();
         List<LogItem> items = new ArrayList<>();

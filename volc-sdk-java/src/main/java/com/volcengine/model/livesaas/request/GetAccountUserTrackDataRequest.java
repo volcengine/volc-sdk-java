@@ -19,4 +19,10 @@ public class GetAccountUserTrackDataRequest {
     String WatchType;
     @JSONField(name = "ExternalId")
     String ExternalId;
+    @JSONField(name = "ScrollId")
+    String ScrollId;
+    @JSONField(name = "PageNo")
+    Integer PageNo;
+    @JSONField(name = "PageItemCount")
+    Integer PageItemCount;
 }

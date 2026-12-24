@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import static com.volcengine.model.tls.Const.CRON_TAB;
+import static com.volcengine.model.tls.Const.CRON_TIME_ZONE;
 import static com.volcengine.model.tls.Const.TIME;
 import static com.volcengine.model.tls.Const.TYPE;
 
@@ -23,6 +24,9 @@ public class RequestCycle {
     /** Cron 表达式. */
     @JSONField(name = CRON_TAB)
     private String cronTab;
+
+    @JSONField(name = CRON_TIME_ZONE)
+    private String cronTimeZone;
 
     /**
      * 构造函数.

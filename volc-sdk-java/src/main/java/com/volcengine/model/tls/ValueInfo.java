@@ -23,6 +23,12 @@ public class ValueInfo {
     List<KeyValueInfo> jsonKeys;
     @JSONField(name = INDEX_ALL)
     boolean indexAll;
+    @JSONField(name = "IndexSQLAll")
+    Boolean indexSQLAll;
+    @JSONField(name = "AutoIndexFlag")
+    Boolean autoIndexFlag;
+    @JSONField(name = "Description")
+    String description;
 
     /**
      * @return 字段类型：long、double、text 和 json

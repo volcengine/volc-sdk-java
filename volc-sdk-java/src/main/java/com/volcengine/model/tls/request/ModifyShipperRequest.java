@@ -20,8 +20,17 @@ public class ModifyShipperRequest {
     @JSONField(name = STATUS)
     private Boolean status;
 
+    @JSONField(name = "ShipperStartTime")
+    private Long shipperStartTime;
+
+    @JSONField(name = "ShipperEndTime")
+    private Long shipperEndTime;
+
     @JSONField(name = ROLE_TRN)
     private String roleTrn;
+
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
 
     @JSONField(name = CONTENT_INFO)
     private ContentInfo contentInfo;

@@ -59,4 +59,7 @@ public class ShipperInfo {
 
     @JSONField(name = ROLE_TRN)
     private String roleTrn;
+
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
 }

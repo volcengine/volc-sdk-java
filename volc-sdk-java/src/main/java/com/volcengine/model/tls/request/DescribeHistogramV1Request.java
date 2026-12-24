@@ -116,6 +116,7 @@ public class DescribeHistogramV1Request {
     }
 
     public boolean CheckValidation() {
-        return this.topicId != null && this.query != null && this.startTime != null && this.endTime != null;
+        return (this.topicId != null || (this.regionTopics != null && !this.regionTopics.isEmpty()))
+                && this.query != null && this.startTime != null && this.endTime != null;
     }
 }

@@ -329,6 +329,11 @@ public interface TLSLogClient {
 
     ManualShardSplitResponse manualShardSplit(ManualShardSplitRequest request) throws LogException;
 
+    /** Manually merge a shard with its adjacent shard. */
+    default ManualMergeShardResponse manualMergeShard(ManualMergeShardRequest request) throws LogException {
+        throw unsupportedOperation("manualMergeShard");
+    }
+
     ModifyImportTaskResponse modifyImportTask(ModifyImportTaskRequest request) throws LogException;
 
     DescribeETLTasksResponse describeETLTasks(DescribeETLTasksRequest request) throws LogException;

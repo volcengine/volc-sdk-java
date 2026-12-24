@@ -34,6 +34,8 @@ public class DescribeTopicsResponse extends CommonResponse {
     public DescribeTopicsResponse deSerialize(byte[] data, Class clazz) throws LogException {
         DescribeTopicsResponse response = (DescribeTopicsResponse) super.deSerialize(data, clazz);
         this.setTotal(response.getTotal());
+        this.setCursor(response.getCursor());
+        this.setRegions(response.getRegions());
         this.setTopics(response.getTopics());
         return this;
     }

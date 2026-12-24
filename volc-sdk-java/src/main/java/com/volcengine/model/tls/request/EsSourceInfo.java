@@ -3,6 +3,7 @@ package com.volcengine.model.tls.request;
 import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * EsSourceInfo 定义 Elasticsearch 导入源配置。
@@ -26,6 +27,7 @@ public class EsSourceInfo {
     @JSONField(name = "max_import_time_delay_second")
     private Integer maxImportTimeDelaySecond;
 
+    @ToString.Exclude
     @JSONField(name = "password")
     private String password;
 

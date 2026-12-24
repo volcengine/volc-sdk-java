@@ -64,7 +64,7 @@ public class ConsumeLogsContractTest {
             Assert.assertEquals(CONSUME_LOGS, api.get());
             com.alibaba.fastjson.JSONObject expected = com.alibaba.fastjson.JSON.parseObject(
                     "{\"Cursor\":\"cursor\",\"EndCursor\":\"end\",\"LogGroupCount\":10,"
-                            + "\"Compression\":\"none\",\"Offset\":0,\"ProcessorId\":\"  processor-id  \"}");
+                            + "\"Compression\":\"none\",\"ProcessorId\":\"  processor-id  \"}");
             Assert.assertEquals(expected, com.alibaba.fastjson.JSON.parseObject(body.get()));
             Assert.assertEquals(java.util.Arrays.asList(
                     new org.apache.http.message.BasicNameValuePair("TopicId", "topic"),

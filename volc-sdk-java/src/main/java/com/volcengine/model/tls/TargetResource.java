@@ -39,6 +39,10 @@ public class TargetResource {
     @JSONField(name = ENDPOINT)
     private String endpoint;
 
+    /** 同地域目标是否复制媒体资源。 */
+    @JSONField(name = "EnableMedia")
+    private Boolean enableMedia;
+
     /**
      * 使用别名、日志主题 ID 与地域构造目标资源.
      *

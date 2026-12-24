@@ -21,8 +21,28 @@ public class LogTimeConfig {
     private String logTimeZone;
 
     @JSONField(name = "query_end_time")
-    private Integer queryEndTime;
+    private Long queryEndTimeLong;
 
     @JSONField(name = "query_start_time")
-    private Integer queryStartTime;
+    private Long queryStartTimeLong;
+
+    @JSONField(serialize = false, deserialize = false)
+    public Integer getQueryStartTime() {
+        return queryStartTimeLong == null ? null : Math.toIntExact(queryStartTimeLong);
+    }
+
+    @JSONField(serialize = false, deserialize = false)
+    public void setQueryStartTime(Integer queryStartTime) {
+        this.queryStartTimeLong = queryStartTime == null ? null : queryStartTime.longValue();
+    }
+
+    @JSONField(serialize = false, deserialize = false)
+    public Integer getQueryEndTime() {
+        return queryEndTimeLong == null ? null : Math.toIntExact(queryEndTimeLong);
+    }
+
+    @JSONField(serialize = false, deserialize = false)
+    public void setQueryEndTime(Integer queryEndTime) {
+        this.queryEndTimeLong = queryEndTime == null ? null : queryEndTime.longValue();
+    }
 }

@@ -15,9 +15,15 @@ public class TosSourceInfo {
     @JSONField(name = PREFIX)
     private String prefix;
     
-    @JSONField(name = REGION)
+    @JSONField(name = "region", alternateNames = {"Region"})
     private String region;
     
     @JSONField(name = COMPRESS_TYPE)
     private String compressType;
+
+    @JSONField(name = "incremental")
+    private Boolean incremental;
+
+    @JSONField(name = "import_archived")
+    private Boolean importArchived;
 }

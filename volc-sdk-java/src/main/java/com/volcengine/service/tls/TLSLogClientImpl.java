@@ -2,6 +2,8 @@ package com.volcengine.service.tls;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.NameFilter;
+import com.alibaba.fastjson.serializer.PropertyFilter;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.volcengine.error.SdkError;
 import com.volcengine.model.ApiInfo;
@@ -18,6 +20,8 @@ import com.volcengine.model.tls.RetryPolicy;
 import com.volcengine.model.tls.util.AdaptorUtil;
 import com.volcengine.model.tls.util.MessageUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.apache.http.Header;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.HttpClient;
@@ -28,6 +32,7 @@ import org.apache.http.message.BasicNameValuePair;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -36,6 +41,13 @@ import static com.volcengine.model.tls.producer.ProducerConfig.EXTERNAL_ERROR;
 import static com.volcengine.model.tls.producer.ProducerConfig.TOO_MANY_REQUEST_ERROR;
 
 public class TLSLogClientImpl implements TLSLogClient {
+    private static final Log LOG = LogFactory.getLog(TLSLogClientImpl.class);
+    private static final String TLS_LOG_DATA_TYPE = "x-tls-log-data-type";
+    private static final String TLS_MULTI_TOPIC_SEARCH = "X-Tls-IsMultiTopicSearch";
+    private static final NameFilter ALARM_RECEIVER_WEBHOOK_HEADERS =
+            (object, name, value) -> object instanceof com.volcengine.model.tls.GeneralWebhookHeaderKV
+                    ? name.toLowerCase(Locale.ROOT) : name;
+
     static {
         JSON.DEFAULT_GENERATE_FEATURE |= SerializerFeature.DisableCircularReferenceDetect.getMask();
     }
@@ -320,7 +332,11 @@ public class TLSLogClientImpl implements TLSLogClient {
             throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
         }
         // 2. prepare request
-        String requestBody = JSONObject.toJSONString(request);
+        // DescribeShipper's primitive getter exposes an open-ended task as zero.
+        String requestBody = Long.valueOf(0L).equals(request.getShipperEndTime())
+                ? JSON.toJSONString(request, (PropertyFilter) (source, name, value) ->
+                        source != request || !SHIPPER_END_TIME.equals(name))
+                : JSONObject.toJSONString(request);
         // 3. send request
         RawResponse rawResponse = sendJsonRequest(MODIFY_SHIPPER, new ArrayList<>(), requestBody);
         // 4. parse response
@@ -409,9 +425,9 @@ public class TLSLogClientImpl implements TLSLogClient {
         ArrayList<NameValuePair> params = new ArrayList<>();
         params.add(new BasicNameValuePair(TOPIC_ID, request.getTopicId()));
         params.add(new BasicNameValuePair(SHARD_ID, String.valueOf(request.getShardId())));
-        params.add(new BasicNameValuePair(CURSOR, request.getCursor()));
-
-        RawResponse rawResponse = sendJsonRequest(DESCRIBE_CURSOR_TIME, params, Const.EMPTY_JSON);
+        JSONObject body = new JSONObject();
+        body.put(CURSOR, request.getCursor());
+        RawResponse rawResponse = sendJsonRequest(DESCRIBE_CURSOR_TIME, params, body.toJSONString());
         return new DescribeCursorTimeResponse(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), DescribeCursorTimeResponse.class);
     }
 
@@ -420,15 +436,33 @@ public class TLSLogClientImpl implements TLSLogClient {
         if (request == null || !request.CheckValidation()) {
             throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
         }
+        Long offset = request.getOffset();
+        if (offset != null && offset != 0L) {
+            throw new LogException("InvalidArgument", "Offset is not supported for cursor consumption", null);
+        }
         if (request.getProcessorId() != null && Boolean.TRUE.equals(request.isOrigin())) {
             throw new LogException("InvalidArgument", "ProcessorId cannot be used with original consumption", null);
         }
+        boolean origin = Boolean.TRUE.equals(request.isOrigin());
 
         // 1、prepare request
         ArrayList<NameValuePair> params = new ArrayList<>();
         params.add(new BasicNameValuePair(TOPIC_ID, request.getTopicId()));
         params.add(new BasicNameValuePair(SHARD_ID, String.valueOf(request.getShardId())));
         String requestBody = JSONObject.toJSONString(request);
+        Integer logCount = request.logCountLimit();
+        Integer size = request.sizeLimit();
+        if (offset != null || logCount != null || size != null) {
+            JSONObject body = JSON.parseObject(requestBody);
+            body.remove(OFFSET);
+            if (logCount != null) {
+                body.put(LOG_COUNT, logCount);
+            }
+            if (size != null) {
+                body.put("Size", size);
+            }
+            requestBody = body.toJSONString();
+        }
 
         HashMap<String, String> headers = new HashMap<>();
         if (request.getConsumerGroupName() != null) {
@@ -438,58 +472,59 @@ public class TLSLogClientImpl implements TLSLogClient {
             headers.put(CONSUMER_NAME, request.getConsumerName());
         }
 
-        // 2、check sum and sendRequest
-        String path = CONSUME_LOGS;
-        if (Boolean.TRUE.equals(request.isOrigin())) {
-            path = CONSUME_ORIGIN_LOGS;
+        String compression = request.getCompression();
+        RawResponse rawResponse = sendJsonRequest(origin ? CONSUME_ORIGIN_LOGS : CONSUME_LOGS,
+                params, requestBody, headers);
+        ConsumeLogsResponse response = new ConsumeLogsResponse(rawResponse.getHeaders(), compression, origin);
+        try {
+            return response.deSerialize(rawResponse.getData(), ConsumeLogsResponse.class);
+        } catch (LogException decodeFailure) {
+            String dataType = response.getFirstHeader(TLS_LOG_DATA_TYPE);
+            if (!response.isOrigin() || (dataType != null && !"PB".equals(dataType))
+                    || Thread.currentThread().isInterrupted()) {
+                throw decodeFailure;
+            }
+            // Start at the same cursor. ConsumeLogs applies the server's current invalid IO policy.
+            try {
+                RawResponse fallback = sendJsonRequest(CONSUME_LOGS, params, requestBody, headers);
+                ConsumeLogsResponse recovered = new ConsumeLogsResponse(fallback.getHeaders(), compression, false)
+                        .deSerialize(fallback.getData(), ConsumeLogsResponse.class);
+                LOG.warn("Read original response " + decodeFailure.getRequestId()
+                        + " again through ConsumeLogs response " + recovered.getRequestId(), decodeFailure);
+                return recovered;
+            } catch (LogException fallbackFailure) {
+                fallbackFailure.addSuppressed(decodeFailure);
+                throw fallbackFailure;
+            }
         }
-
-        RawResponse rawResponse = sendJsonRequest(path, params, requestBody, headers);
-
-        // 3、parse response
-        return new ConsumeLogsResponse(rawResponse.getHeaders(), request.getCompression(), Boolean.TRUE.equals(request.isOrigin())).deSerialize(rawResponse.getData(), ConsumeLogsResponse.class);
     }
 
     @Override
     public SearchLogsResponse searchLogs(SearchLogsRequest request) throws LogException {
-        if (request == null || !request.CheckValidation()) {
-            throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
-        }
-
-        // 1、prepare request
-        ArrayList<NameValuePair> params = new ArrayList<>();
-        String requestBody = JSONObject.toJSONString(request);
-        Map<String, String> headers = new HashMap<>();
-        headers.put(HEADER_API_VERSION, API_VERSION_V_0_2_0);
-        // L4-D9：与 Go SDK 对齐，highLight=true 时注入 SourceType=front 头
-        if (Boolean.TRUE.equals(request.getHighLight())) {
-            headers.put(SOURCE_TYPE, "front");
-        }
-        // 2、check sum and sendRequest
-        RawResponse rawResponse = sendJsonRequest(SEARCH_LOGS, params, requestBody, headers);
-        // 3、parse response
+        RawResponse rawResponse = sendSearchLogsRequest(request, API_VERSION_V_0_2_0);
         return new SearchLogsResponse(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), SearchLogsResponse.class);
     }
 
     @Override
     public SearchLogsResponseV2 searchLogsV2(SearchLogsRequest request) throws LogException {
+        RawResponse rawResponse = sendSearchLogsRequest(request, API_VERSION_V_0_3_0);
+        return new SearchLogsResponseV2(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), SearchLogsResponseV2.class);
+    }
+
+    private RawResponse sendSearchLogsRequest(SearchLogsRequest request, String apiVersion) throws LogException {
         if (request == null || !request.CheckValidation()) {
             throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
         }
 
-        // 1、prepare request
-        ArrayList<NameValuePair> params = new ArrayList<>();
-        String requestBody = JSONObject.toJSONString(request);
         Map<String, String> headers = new HashMap<>();
-        headers.put(HEADER_API_VERSION, API_VERSION_V_0_3_0);
-        // L4-D9：与 Go SDK 对齐，highLight=true 时注入 SourceType=front 头
+        headers.put(HEADER_API_VERSION, apiVersion);
         if (Boolean.TRUE.equals(request.getHighLight())) {
             headers.put(SOURCE_TYPE, "front");
         }
-        // 2、check sum and sendRequest
-        RawResponse rawResponse = sendJsonRequest(SEARCH_LOGS, params, requestBody, headers);
-        // 3、parse response
-        return new SearchLogsResponseV2(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), SearchLogsResponseV2.class);
+        if (request.getRegionTopics() != null && !request.getRegionTopics().isEmpty()) {
+            headers.put(TLS_MULTI_TOPIC_SEARCH, "true");
+        }
+        return sendJsonRequest(SEARCH_LOGS, new ArrayList<>(), JSONObject.toJSONString(request), headers);
     }
 
     @Override
@@ -547,18 +582,18 @@ public class TLSLogClientImpl implements TLSLogClient {
                 params.add(new BasicNameValuePair(PROJECT_ID, String.valueOf(request.getProjectId())));
             }
         }
-        String requestBody = JSONObject.toJSONString(request);
+        byte[] requestBody = JSONObject.toJSONString(request).getBytes(java.nio.charset.StandardCharsets.UTF_8);
         HashMap<String, String> headers = new HashMap<>();
         {
             headers.put("Content-Type", "application/json");
-            headers.put(X_TLS_BODY_RAW_SIZE, String.valueOf(requestBody.length()));
+            headers.put(X_TLS_BODY_RAW_SIZE, String.valueOf(requestBody.length));
             if (compressType != null) {
                 headers.put(X_TLS_COMPRESS_TYPE, compressType);
             }
         }
 
         // 2、check sum and sendRequest
-        RawResponse rawResponse = doProtoRetryRequest(WEB_TRACKS, params, headers, requestBody.getBytes(), compressType);
+        RawResponse rawResponse = doProtoRetryRequest(WEB_TRACKS, params, headers, requestBody, compressType);
 
         // 3、parse response
         return new WebTracksResponse(rawResponse.getHeaders());
@@ -590,9 +625,13 @@ public class TLSLogClientImpl implements TLSLogClient {
         // 1. prepare request
         ArrayList<NameValuePair> params = new ArrayList<>();
         String requestBody = JSONObject.toJSONString(request);
+        Map<String, String> headers = new HashMap<>();
+        if (request.getRegionTopics() != null && !request.getRegionTopics().isEmpty()) {
+            headers.put(TLS_MULTI_TOPIC_SEARCH, "true");
+        }
 
         // 2. check sum and sendRequest
-        RawResponse rawResponse = sendJsonRequest(DESCRIBE_HISTOGRAM_V1, params, requestBody);
+        RawResponse rawResponse = sendJsonRequest(DESCRIBE_HISTOGRAM_V1, params, requestBody, headers);
         // 3. parse response
         return new DescribeHistogramV1Response(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), DescribeHistogramV1Response.class);
     }
@@ -642,6 +681,9 @@ public class TLSLogClientImpl implements TLSLogClient {
         Map<String, String> userHeaders = this.customHeaders;
         if (!userHeaders.isEmpty()) {
             Map<String, String> merged = new HashMap<>(userHeaders);
+            if (headers.containsKey(TLS_MULTI_TOPIC_SEARCH)) {
+                merged.keySet().removeIf(TLS_MULTI_TOPIC_SEARCH::equalsIgnoreCase);
+            }
             merged.putAll(headers);
             headers = merged;
         }
@@ -900,6 +942,12 @@ public class TLSLogClientImpl implements TLSLogClient {
             params.add(new BasicNameValuePair(PAGE_SIZE, String.valueOf(request.getPageSize())));
         }
 
+        if (request.topicTypeFilters() != null) {
+            for (Integer topicType : request.topicTypeFilters()) {
+                params.add(new BasicNameValuePair("TopicTypes", String.valueOf(topicType)));
+            }
+        }
+
         // 2、check sum and sendRequest
         RawResponse rawResponse = sendJsonRequest(Const.DESCRIBE_PROJECTS, params, Const.EMPTY_JSON);
 
@@ -948,7 +996,10 @@ public class TLSLogClientImpl implements TLSLogClient {
         }
 
         // 1、prepare request
-        String requestBody = JSONObject.toJSONString(request);
+        String requestBody = request.hotTtlSpecified()
+                ? JSONObject.toJSONString(request)
+                : JSON.toJSONString(request, (PropertyFilter) (source, name, value) ->
+                        source != request || !ENABLE_HOT_TTL.equals(name) || !Boolean.FALSE.equals(value));
 
         // 2、check sum and sendRequest
         RawResponse rawResponse = sendJsonRequest(MODIFY_TOPIC, new ArrayList<>(), requestBody);
@@ -983,6 +1034,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         // 1、prepare request
         ArrayList<NameValuePair> params = new ArrayList<>();
+        Map<String, String> headers = new HashMap<>();
         if (StringUtils.isNotEmpty(request.getProjectId())) {
             params.add(new BasicNameValuePair(PROJECT_ID, request.getProjectId()));
         }
@@ -991,9 +1043,11 @@ public class TLSLogClientImpl implements TLSLogClient {
         }
         if (StringUtils.isNotEmpty(request.getCursor())) {
             params.add(new BasicNameValuePair(CURSOR, request.getCursor()));
+            headers.put(TLS_MULTI_TOPIC_SEARCH, "true");
         }
         if (StringUtils.isNotEmpty(request.getRegion())) {
             params.add(new BasicNameValuePair(REGION, request.getRegion()));
+            headers.put(TLS_MULTI_TOPIC_SEARCH, "true");
         }
         if (request.getIsFullName() != null)
             params.add(new BasicNameValuePair(IS_FULL_NAME, String.valueOf(request.getIsFullName())));
@@ -1023,7 +1077,7 @@ public class TLSLogClientImpl implements TLSLogClient {
         }
 
         // 2、check sum and sendRequest
-        RawResponse rawResponse = sendJsonRequest(Const.DESCRIBE_TOPICS, params, Const.EMPTY_JSON);
+        RawResponse rawResponse = sendJsonRequest(Const.DESCRIBE_TOPICS, params, Const.EMPTY_JSON, headers);
 
         // 3、parse response
         return new DescribeTopicsResponse(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), DescribeTopicsResponse.class);
@@ -1113,7 +1167,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         String requestBody = JSONObject.toJSONString(request);
         RawResponse rawResponse = sendJsonRequest(DELETE_PROCESSOR, new ArrayList<>(), requestBody);
-        return new DeleteProcessorResponse(rawResponse.getHeaders());
+        return new DeleteProcessorResponse(rawResponse.getHeaders(), rawResponse.getData());
     }
 
     @Override
@@ -1180,7 +1234,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         String requestBody = JSONObject.toJSONString(request);
         RawResponse rawResponse = sendJsonRequest(OPERATE_PROCESSOR, new ArrayList<>(), requestBody);
-        return new OperateProcessorResponse(rawResponse.getHeaders());
+        return new OperateProcessorResponse(rawResponse.getHeaders(), rawResponse.getData());
     }
 
     @Override
@@ -1205,7 +1259,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         String requestBody = JSONObject.toJSONString(request);
         RawResponse rawResponse = sendJsonRequest(BIND_TOPIC_PROCESSOR, new ArrayList<>(), requestBody);
-        return new BindTopicProcessorResponse(rawResponse.getHeaders());
+        return new BindTopicProcessorResponse(rawResponse.getHeaders(), rawResponse.getData());
     }
 
     @Override
@@ -1216,7 +1270,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         String requestBody = JSONObject.toJSONString(request);
         RawResponse rawResponse = sendJsonRequest(BATCH_BIND_TOPICS, new ArrayList<>(), requestBody);
-        return new BatchBindTopicsResponse(rawResponse.getHeaders());
+        return new BatchBindTopicsResponse(rawResponse.getHeaders(), rawResponse.getData());
     }
 
     @Override
@@ -1227,7 +1281,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         String requestBody = JSONObject.toJSONString(request);
         RawResponse rawResponse = sendJsonRequest(UNBIND_TOPIC_PROCESSOR, new ArrayList<>(), requestBody);
-        return new UnbindTopicProcessorResponse(rawResponse.getHeaders());
+        return new UnbindTopicProcessorResponse(rawResponse.getHeaders(), rawResponse.getData());
     }
 
     @Override
@@ -1349,6 +1403,10 @@ public class TLSLogClientImpl implements TLSLogClient {
         if (request.getCreateTimeEnd() != null) {
             params.add(new BasicNameValuePair("CreateTimeEnd", String.valueOf(request.getCreateTimeEnd())));
         }
+        addParam(params, PROJECT_NAME, request.getProjectName());
+        addParam(params, IAM_PROJECT_NAME, request.getIamProjectName());
+        addParam(params, SOURCE_TOPIC_ID, request.getSourceTopicId());
+        addParam(params, SOURCE_TOPIC_NAME, request.getSourceTopicName());
         // 2、check sum and sendRequest
         RawResponse rawResponse = sendJsonRequest(DESCRIBE_ETL_TASKS, params, Const.EMPTY_JSON);
         // 3、parse response
@@ -1852,7 +1910,9 @@ public class TLSLogClientImpl implements TLSLogClient {
         if (request.getPageSize() != null) {
             params.add(new BasicNameValuePair(PAGE_SIZE, String.valueOf(request.getPageSize())));
         }
-        params.add(new BasicNameValuePair(PROJECT_ID, String.valueOf(request.getProjectId())));
+        if (StringUtils.isNotEmpty(request.getProjectId())) {
+            params.add(new BasicNameValuePair(PROJECT_ID, request.getProjectId()));
+        }
         if (StringUtils.isNotEmpty(request.getProjectName())) {
             params.add(new BasicNameValuePair(PROJECT_NAME, request.getProjectName()));
         }
@@ -1895,7 +1955,7 @@ public class TLSLogClientImpl implements TLSLogClient {
         }
 
         // 1、prepare request
-        String requestBody = JSONObject.toJSONString(request);
+        String requestBody = JSONObject.toJSONString(request, ALARM_RECEIVER_WEBHOOK_HEADERS);
 
         // 2、check sum and sendRequest
         RawResponse rawResponse = sendJsonRequest(CREATE_ALARM_NOTIFY_GROUP, new ArrayList<>(), requestBody);
@@ -1927,7 +1987,7 @@ public class TLSLogClientImpl implements TLSLogClient {
         }
 
         // 1、prepare request
-        String requestBody = JSONObject.toJSONString(request);
+        String requestBody = JSONObject.toJSONString(request, ALARM_RECEIVER_WEBHOOK_HEADERS);
 
         // 2、check sum and sendRequest
         RawResponse rawResponse = sendJsonRequest(MODIFY_ALARM_NOTIFY_GROUP, new ArrayList<>(), requestBody);
@@ -2075,7 +2135,9 @@ public class TLSLogClientImpl implements TLSLogClient {
         if (request.getPageSize() != null) {
             params.add(new BasicNameValuePair(PAGE_SIZE, String.valueOf(request.getPageSize())));
         }
-        params.add(new BasicNameValuePair(PROJECT_ID, String.valueOf(request.getProjectId())));
+        if (StringUtils.isNotEmpty(request.getProjectId())) {
+            params.add(new BasicNameValuePair(PROJECT_ID, request.getProjectId()));
+        }
         if (StringUtils.isNotEmpty(request.getAlarmContentTemplateId())) {
             params.add(new BasicNameValuePair(ALARM_CONTENT_TEMPLATE_ID, request.getAlarmContentTemplateId()));
         }
@@ -2302,7 +2364,10 @@ public class TLSLogClientImpl implements TLSLogClient {
     @Override
     public CreateLogBackFlowTaskResponse createLogBackFlowTask(CreateLogBackFlowTaskRequest request) throws LogException {
         if (request == null || !request.CheckValidation()) {
-            throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
+            String message = request != null && request.getScheduleSqlTaskInfo() != null
+                    ? "ScheduleSqlTaskInfo is not supported for creation. Use ETLTaskInfo."
+                    : "Invalid request, Please check it";
+            throw new LogException("InvalidArgument", message, null);
         }
 
         String requestBody = JSONObject.toJSONString(request);
@@ -2324,10 +2389,14 @@ public class TLSLogClientImpl implements TLSLogClient {
     @Override
     public DescribeLogBackFlowTasksResponse describeLogBackFlowTasks(DescribeLogBackFlowTasksRequest request) throws LogException {
         if (request == null || !request.CheckValidation()) {
-            throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
+            String message = request != null && request.getScheduleSQLTaskId() != null
+                    ? "ScheduleSQLTaskId is not supported as a filter. Use ETLTaskId."
+                    : "Invalid request, Please check it";
+            throw new LogException("InvalidArgument", message, null);
         }
 
         ArrayList<NameValuePair> params = new ArrayList<>();
+        addParam(params, IAM_PROJECT_NAME, request.getIamProjectName());
         if (request.getPageNumber() != null) {
             params.add(new BasicNameValuePair(PAGE_NUMBER, String.valueOf(request.getPageNumber())));
         }
@@ -2364,7 +2433,10 @@ public class TLSLogClientImpl implements TLSLogClient {
     @Override
     public ModifyLogBackFlowTaskResponse modifyLogBackFlowTask(ModifyLogBackFlowTaskRequest request) throws LogException {
         if (request == null || !request.CheckValidation()) {
-            throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
+            String message = request != null && request.getScheduleSqlTaskInfo() != null
+                    ? "ScheduleSqlTaskInfo is not supported for modification. Use ETLTaskInfo."
+                    : "Invalid request, Please check it";
+            throw new LogException("InvalidArgument", message, null);
         }
 
         String requestBody = JSONObject.toJSONString(request);
@@ -2565,7 +2637,7 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         // 1、prepare request
         ArrayList<NameValuePair> params = new ArrayList<>();
-        params.add(new BasicNameValuePair(PROJECT_ID, request.getProjectID()));
+        addParam(params, PROJECT_ID, request.getProjectID());
         if (request.getProjectName() != null) {
             params.add(new BasicNameValuePair(PROJECT_NAME, request.getProjectName()));
         }
@@ -2755,6 +2827,15 @@ public class TLSLogClientImpl implements TLSLogClient {
 
         // 3、parse response
         return new RemoveTagsFromResourceResponse(rawResponse.getHeaders()).deSerialize(rawResponse.getData(), RemoveTagsFromResourceResponse.class);
+    }
+
+    @Override
+    public ManualMergeShardResponse manualMergeShard(ManualMergeShardRequest request) throws LogException {
+        if (request == null || !request.checkValidation()) {
+            throw new LogException("InvalidArgument", "Invalid request, Please check it", null);
+        }
+        RawResponse response = sendJsonRequest(MANUAL_MERGE_SHARD, new ArrayList<>(), JSONObject.toJSONString(request));
+        return new ManualMergeShardResponse(response.getHeaders()).deSerialize(response.getData(), ManualMergeShardResponse.class);
     }
 
     @Override

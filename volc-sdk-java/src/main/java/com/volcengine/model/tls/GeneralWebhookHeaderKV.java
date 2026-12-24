@@ -12,11 +12,11 @@ import static com.volcengine.model.tls.Const.VALUE;
 public class GeneralWebhookHeaderKV {
 
     /** 头部键. */
-    @JSONField(name = KEY)
+    @JSONField(name = KEY, alternateNames = {"key"})
     private String key;
 
     /** 头部值. */
-    @JSONField(name = VALUE)
+    @JSONField(name = VALUE, alternateNames = {"value"})
     private String value;
 
     /**

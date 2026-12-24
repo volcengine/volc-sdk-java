@@ -29,6 +29,7 @@ import static com.volcengine.model.tls.Const.LZ4;
 
 public class LogConsumer {
     private static final Log LOG = LogFactory.getLog(LogConsumer.class);
+    private static final String TLS_LOG_DATA_TYPE = "x-tls-log-data-type";
     public static final int BACK_OFF_CODE = 429;
 
     private final ConsumerImpl consumer;
@@ -53,6 +54,7 @@ public class LogConsumer {
     private final Object taskLifecycleLock = new Object();
     private TrackedTask activeTask;
     private boolean taskAdmissionClosed;
+    private boolean checkpointAdmissionClosed;
 
     private final ConsumerStatsState statsState;
     /** Run identity captured when this shard worker is created. */
@@ -162,11 +164,11 @@ public class LogConsumer {
                         fetchData();
                         return ConsumerStatus.READY_TO_CONSUME;
                     } catch (LogException e) {
-                        if (e.getErrorMessage().contains(ERROR_CONSUMER_HEARTBEAT_EXPIRED)) {
+                        if (ERROR_CONSUMER_HEARTBEAT_EXPIRED.equals(e.getErrorCode())) {
+                            revokeCheckpointOwnership();
                             if (!this.checkpointTracker.stop()) {
                                 LOG.error("Checkpoint tracker did not stop when consumer expired.");
                             }
-                            this.checkpointTracker.abandonPending();
                             // Heartbeat expired: this worker is abandoning its held batch.
                             releaseHeldBatch();
                             return ConsumerStatus.WAIT_FOR_RESTART;
@@ -221,6 +223,19 @@ public class LogConsumer {
         this.statusLock.readLock().unlock();
 
         return status;
+    }
+
+    void closeCheckpointAdmission() {
+        synchronized (taskLifecycleLock) {
+            checkpointAdmissionClosed = true;
+        }
+    }
+
+    void revokeCheckpointOwnership() {
+        synchronized (taskLifecycleLock) {
+            checkpointAdmissionClosed = true;
+            checkpointTracker.abandonPending();
+        }
     }
 
     public boolean stop() {
@@ -419,6 +434,15 @@ public class LogConsumer {
         statsState.onFetchCall(fetchToken, fetchDetailToken, true, groups, logs,
                 startNanos == 0L ? 0L : System.nanoTime() - startNanos);
 
+        if (groups == 0 && this.nextCheckpoint != null && !this.nextCheckpoint.equals(req.getCursor())) {
+            // Original PB counts frames, including frames that decode to zero log groups.
+            String dataType = resp.getFirstHeader(TLS_LOG_DATA_TYPE);
+            if (resp.getXTlsCount() == 0 || (resp.isOrigin() && this.currLogGroupList != null
+                    && (dataType == null || "PB".equals(dataType)))) {
+                acknowledgeCheckpoint();
+            }
+        }
+
         // A non-empty batch is now held by this worker (once, until released on consume/revoke/stop).
         if (!observedFetch || groups <= 0) {
             return;
@@ -470,9 +494,16 @@ public class LogConsumer {
             }
         }
 
-        this.checkpointTracker.setCheckpoint(new CheckpointInfo(this.nextCheckpoint, this.shard));
-        // The batch has been processed and its checkpoint recorded: release the hold exactly once.
+        acknowledgeCheckpoint();
         releaseHeldBatch();
+    }
+
+    private void acknowledgeCheckpoint() {
+        synchronized (taskLifecycleLock) {
+            if (!checkpointAdmissionClosed) {
+                this.checkpointTracker.setCheckpoint(new CheckpointInfo(this.nextCheckpoint, this.shard));
+            }
+        }
     }
 
     private boolean backoff() {

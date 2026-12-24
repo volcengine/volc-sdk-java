@@ -41,6 +41,9 @@ public class TaskInfo {
     @JSONField(name = ALLOW_INCOMPLETE)
     private Boolean allowIncomplete;
 
+    @JSONField(name = MUST_COMPLETE)
+    private Boolean mustComplete;
+
     @JSONField(name = COMPRESSION)
     private String compression;
 

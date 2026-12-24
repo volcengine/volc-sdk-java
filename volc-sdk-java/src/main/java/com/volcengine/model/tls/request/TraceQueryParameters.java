@@ -9,6 +9,8 @@ import java.util.Map;
 @Data
 @NoArgsConstructor
 public class TraceQueryParameters {
+    private static final int DEFAULT_LIMIT = 10;
+
     @JSONField(name = "Asc")
     private Boolean asc;
     
@@ -16,7 +18,11 @@ public class TraceQueryParameters {
     private String kind;
     
     @JSONField(name = "Limit")
-    private Integer limit;
+    private Integer limit = DEFAULT_LIMIT;
+
+    public void setLimit(Integer limit) {
+        this.limit = limit == null ? DEFAULT_LIMIT : limit;
+    }
     
     @JSONField(name = "Order")
     private String order;

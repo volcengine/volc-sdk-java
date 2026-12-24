@@ -21,6 +21,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,6 +42,7 @@ public class ProducerImpl implements Producer {
     private final AtomicInteger batchCount = new AtomicInteger(0);
     private final Mover mover;
     private final ProducerStatsState statsState;
+    private boolean closing;
 
     public ProducerImpl(ProducerConfig producerConfig) throws LogException {
         producerConfig.validConfig();
@@ -95,8 +97,14 @@ public class ProducerImpl implements Producer {
             statsState.onRejectedInvalidArgument();
             throw new LogException("InvalidArgument", String.format("topic id: %s, log: %s", topicId, log), null);
         }
-        PutLogRequest.LogGroup logGroup = PutLogRequest.LogGroup.newBuilder().setFileName(filename).setSource(source).addLogs(log).build();
-        sendLogGroup(hashKey, topicId, source, filename, logGroup, callBack);
+        PutLogRequest.LogGroup.Builder logGroup = PutLogRequest.LogGroup.newBuilder().addLogs(log);
+        if (filename != null) {
+            logGroup.setFileName(filename);
+        }
+        if (source != null) {
+            logGroup.setSource(source);
+        }
+        sendLogGroup(hashKey, topicId, source, filename, logGroup.build(), callBack);
     }
 
     @Deprecated
@@ -128,11 +136,18 @@ public class ProducerImpl implements Producer {
     @Override
     public void sendLogsV2(String hashKey, String topicId, String source, String filename, List<LogItem> logs, CallBack callBack)
             throws InterruptedException, LogException {
-        if (topicId == null || logs == null || logs.size() == 0) {
-            statsState.onRejectedInvalidArgument();
-            throw new LogException("InvalidArgument", String.format("topic id: %s, log group: %s", topicId, logs), null);
+        dispatchLogItems(hashKey, topicId, source, filename, logs, Collections.emptyList(), callBack);
+    }
+
+    @Override
+    public void sendLogsV2(String hashKey, String topicId, String source, String filename, List<LogItem> logs,
+                           List<PutLogRequest.LogTag> logTags, CallBack callBack)
+            throws InterruptedException, LogException {
+        if (logTags == null || logTags.isEmpty()) {
+            sendLogsV2(hashKey, topicId, source, filename, logs, callBack);
+            return;
         }
-        dispatchLogItems(hashKey, topicId, source, filename, logs, callBack);
+        dispatchLogItems(hashKey, topicId, source, filename, logs, logTags, callBack);
     }
 
     private void dispatchLogGroup(String hashKey, String topicId, String source, String filename, PutLogRequest.LogGroup logGroup, CallBack callBack)
@@ -142,15 +157,16 @@ public class ProducerImpl implements Producer {
         int baseSizeNoLogs = builder.build().getSerializedSize();
         int size = baseSizeNoLogs;
         int count = 0;
-        for (PutLogRequest.Log log : logGroup.getLogsList()) {
+        for (PutLogRequest.Log original : logGroup.getLogsList()) {
+            PutLogRequest.Log log = dispatcher.completeTimestamp(original);
             int logSize = log.getSerializedSize();
             int entrySize = logEntrySize(logSize);
             builder.addLogs(log);
             count++;
             size += entrySize;
-            if (size > ProducerConfig.MAX_BATCH_SIZE) {
+            int actual = LogDispatcher.logGroupEntrySize(size);
+            if (actual > ProducerConfig.MAX_BATCH_SIZE) {
                 if (count == 1) {
-                    int actual = builder.build().getSerializedSize();
                     statsState.onRejectedInvalidArgument();
                     throw new LogException("InvalidArgument", String.format("log size %d is larger than MAX_LOG_SIZE %d",
                             actual, ProducerConfig.MAX_BATCH_SIZE), null);
@@ -163,8 +179,8 @@ public class ProducerImpl implements Producer {
                 builder.addLogs(log);
                 count = 1;
                 size = baseSizeNoLogs + entrySize;
-                if (size > ProducerConfig.MAX_BATCH_SIZE) {
-                    int actual = builder.build().getSerializedSize();
+                actual = LogDispatcher.logGroupEntrySize(size);
+                if (actual > ProducerConfig.MAX_BATCH_SIZE) {
                     statsState.onRejectedInvalidArgument();
                     throw new LogException("InvalidArgument", String.format("log size %d is larger than MAX_LOG_SIZE %d",
                             actual, ProducerConfig.MAX_BATCH_SIZE), null);
@@ -182,9 +198,14 @@ public class ProducerImpl implements Producer {
         }
     }
 
-    private void dispatchLogItems(String hashKey, String topicId, String source, String filename, List<LogItem> logs, CallBack callBack)
+    private void dispatchLogItems(String hashKey, String topicId, String source, String filename, List<LogItem> logs,
+                                  List<PutLogRequest.LogTag> logTags, CallBack callBack)
             throws InterruptedException, LogException {
-        PutLogRequest.LogGroup.Builder builder = PutLogRequest.LogGroup.newBuilder();
+        if (topicId == null || logs == null || logs.isEmpty()) {
+            statsState.onRejectedInvalidArgument();
+            throw new LogException("InvalidArgument", String.format("topic id: %s, log group: %s", topicId, logs), null);
+        }
+        PutLogRequest.LogGroup.Builder builder = PutLogRequest.LogGroup.newBuilder().addAllLogTags(logTags);
         if (filename != null) {
             builder.setFileName(filename);
         }
@@ -195,15 +216,15 @@ public class ProducerImpl implements Producer {
         int size = baseSizeNoLogs;
         int count = 0;
         for (LogItem item : logs) {
-            PutLogRequest.Log log = AdaptorUtil.logItem2PbLog(item);
+            PutLogRequest.Log log = dispatcher.completeTimestamp(AdaptorUtil.logItem2PbLog(item, item.getTime()));
             int logSize = log.getSerializedSize();
             int entrySize = logEntrySize(logSize);
             builder.addLogs(log);
             count++;
             size += entrySize;
-            if (size > ProducerConfig.MAX_BATCH_SIZE) {
+            int actual = LogDispatcher.logGroupEntrySize(size);
+            if (actual > ProducerConfig.MAX_BATCH_SIZE) {
                 if (count == 1) {
-                    int actual = builder.build().getSerializedSize();
                     statsState.onRejectedInvalidArgument();
                     throw new LogException("InvalidArgument", String.format("log size %d is larger than MAX_LOG_SIZE %d",
                             actual, ProducerConfig.MAX_BATCH_SIZE), null);
@@ -213,18 +234,11 @@ public class ProducerImpl implements Producer {
                 size -= entrySize;
                 dispatcher.addBatch(hashKey, topicId, source, filename, builder.build(), callBack);
                 builder.clearLogs();
-                if (filename != null) {
-                    builder.setFileName(filename);
-                }
-                if (source != null) {
-                    builder.setSource(source);
-                }
-                baseSizeNoLogs = builder.build().getSerializedSize();
                 size = baseSizeNoLogs + entrySize;
                 builder.addLogs(log);
                 count = 1;
-                if (size > ProducerConfig.MAX_BATCH_SIZE) {
-                    int actual = builder.build().getSerializedSize();
+                actual = LogDispatcher.logGroupEntrySize(size);
+                if (actual > ProducerConfig.MAX_BATCH_SIZE) {
                     statsState.onRejectedInvalidArgument();
                     throw new LogException("InvalidArgument", String.format("log size %d is larger than MAX_LOG_SIZE %d",
                             actual, ProducerConfig.MAX_BATCH_SIZE), null);
@@ -233,14 +247,7 @@ public class ProducerImpl implements Producer {
             if (count >= ProducerConfig.MAX_LOG_GROUP_COUNT) {
                 dispatcher.addBatch(hashKey, topicId, source, filename, builder.build(), callBack);
                 builder.clearLogs();
-                if (filename != null) {
-                    builder.setFileName(filename);
-                }
-                if (source != null) {
-                    builder.setSource(source);
-                }
                 count = 0;
-                baseSizeNoLogs = builder.build().getSerializedSize();
                 size = baseSizeNoLogs;
             }
         }
@@ -271,7 +278,10 @@ public class ProducerImpl implements Producer {
     }
 
     @Override
-    public void start() throws LogException {
+    public synchronized void start() throws LogException {
+        if (closing) {
+            throw new LogException("Producer Error", "closed Producer cannot be started", null);
+        }
         dispatcher.start();
         retryManager.start();
         successHandler.start();
@@ -298,7 +308,7 @@ public class ProducerImpl implements Producer {
 
     @Override
     public void close(long timeoutMs) throws InterruptedException, LogException {
-        statsState.markClosing();
+        beginClosing();
         boolean fromCallback = isCallbackHandlerThread();
         LogException feedbackException = null;
         if (fromCallback) {
@@ -349,6 +359,11 @@ public class ProducerImpl implements Producer {
             }
         }
         LOG.info(String.format("producer %s closed", name));
+    }
+
+    private synchronized void beginClosing() {
+        closing = true;
+        statsState.markClosing();
     }
 
     private long closeMover(long timeoutMs) throws InterruptedException, LogException {
@@ -432,7 +447,7 @@ public class ProducerImpl implements Producer {
         // A pre-existing interrupt must not make the first interruptible wait skip the rest of the
         // force-close protocol. Remember and clear it while bounded teardown is in progress.
         interruptState.captureCurrentThread();
-        statsState.markClosing();
+        beginClosing();
         boolean fromCallback = isCallbackHandlerThread();
         LogException feedbackException = null;
         if (fromCallback) {

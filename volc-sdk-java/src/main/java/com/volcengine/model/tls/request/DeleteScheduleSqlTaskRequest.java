@@ -22,6 +22,7 @@ public class DeleteScheduleSqlTaskRequest {
     /**
      * @return 定时SQL任务 ID
      */
+    @JSONField(serialize = false)
     public String getScheduleSqlTaskId() {
         return taskId;
     }

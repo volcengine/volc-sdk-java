@@ -3,6 +3,7 @@ package com.volcengine.model.tls.response;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.volcengine.model.tls.exception.LogException;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.apache.http.Header;
 
@@ -12,6 +13,7 @@ import static com.volcengine.model.tls.Const.*;
 
 @Data
 @ToString(callSuper = true)
+@NoArgsConstructor
 public class DescribeScheduleSqlTasksResponse extends CommonResponse {
     @JSONField(name = TOTAL)
     private int total;

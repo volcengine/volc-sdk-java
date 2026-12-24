@@ -18,4 +18,13 @@ public class TargetResource {
 
     @JSONField(name = "RoleTrn")
     private String roleTrn;
+
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
+
+    @JSONField(name = "ProxyPoint")
+    private String proxyPoint;
+
+    @JSONField(name = "Endpoint")
+    private String endpoint;
 }

@@ -41,4 +41,8 @@ public class RuleInfo {
     String createTime;
     @JSONField(name=MODIFY_TIME)
     String modifyTime;
+    @JSONField(name = "RuleType")
+    private Integer ruleType;
+    @JSONField(name = "MetricScrapeConfig")
+    private String metricScrapeConfig;
 }

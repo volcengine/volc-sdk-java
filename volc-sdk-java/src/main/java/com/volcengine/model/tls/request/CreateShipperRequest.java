@@ -35,6 +35,9 @@ public class CreateShipperRequest {
     @JSONField(name = "RoleTrn")
     private String roleTrn;
 
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
+
     public boolean CheckValidation() {
         if (this.contentInfo == null || this.shipperName == null || this.shipperType == null || this.topicId == null) {
             return false;

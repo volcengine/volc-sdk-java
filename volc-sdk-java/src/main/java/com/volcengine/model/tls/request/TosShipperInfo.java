@@ -1,6 +1,7 @@
 package com.volcengine.model.tls.request;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.PartitionFromValue;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import static com.volcengine.model.tls.Const.*;
@@ -8,6 +9,12 @@ import static com.volcengine.model.tls.Const.*;
 @Data
 @NoArgsConstructor
 public class TosShipperInfo {
+    @JSONField(name = "EnablePartitionKV")
+    private Boolean enablePartitionKV;
+
+    @JSONField(name = "PartitionFromValue")
+    private PartitionFromValue partitionFromValue;
+
     @JSONField(name = SHIPPER_PREFIX)
     private String prefix;
 

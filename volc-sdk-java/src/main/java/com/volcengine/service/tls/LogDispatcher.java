@@ -2,7 +2,6 @@ package com.volcengine.service.tls;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.protobuf.CodedOutputStream;
-import com.google.protobuf.UnknownFieldSet;
 import com.volcengine.model.tls.ClientBuilder;
 import com.volcengine.model.tls.ClientConfig;
 import com.volcengine.model.tls.RetryPolicy;
@@ -120,9 +119,6 @@ public class LogDispatcher {
     }
 
     public void start() {
-        synchronized (addLogLock) {
-            this.closed = false;
-        }
         LOG.info(String.format("log dispatcher %s started and client init success", producerName));
     }
 
@@ -273,21 +269,12 @@ public class LogDispatcher {
         long latestLogTime = Long.MIN_VALUE;
         PutLogRequest.LogGroup.Builder groupBuilder = logGroup.toBuilder();
         for (int i = 0; i < groupBuilder.getLogsCount(); i++) {
-            PutLogRequest.Log log = groupBuilder.getLogs(i);
-            long time = log.getTime();
-            if (time <= 0) {
-                Instant now = Instant.now();
-                time = now.toEpochMilli();
-                PutLogRequest.Log.Builder logBuilder = log.toBuilder().setTime(time);
-                if (producerConfig.isEnableNanosecond()) {
-                    int timeNs = now.getNano() % 1_000_000;
-                    UnknownFieldSet.Field field = UnknownFieldSet.Field.newBuilder().addFixed32(timeNs).build();
-                    UnknownFieldSet unknownFieldSet = UnknownFieldSet.newBuilder().addField(3, field).build();
-                    logBuilder.mergeUnknownFields(unknownFieldSet);
-                }
-                PutLogRequest.Log newLog = logBuilder.build();
-                groupBuilder.setLogs(i, newLog);
+            PutLogRequest.Log original = groupBuilder.getLogs(i);
+            PutLogRequest.Log log = completeTimestamp(original);
+            if (log != original) {
+                groupBuilder.setLogs(i, log);
             }
+            long time = log.getTime();
             logCount++;
             long normalizedTime;
             if (time < 1e10) { // s
@@ -305,7 +292,7 @@ public class LogDispatcher {
             latestLogTime = 0;
         }
         logGroup = groupBuilder.build();
-        int batchSize = calculateSize(logGroup);
+        int batchSize = logGroupEntrySize(logGroup.getSerializedSize());
         try {
             producerConfig.checkBatchSize(batchSize);
         } catch (LogException e) {
@@ -325,8 +312,14 @@ public class LogDispatcher {
         long maxBlockMs = producerConfig.getMaxBlockMs();
         LOG.debug(String.format("dispatcher %s try acquire memory lock ", producerName));
 
-        long acceptanceGeneration = statsState.acquirePayloadAndAcceptGeneration(memoryLimiter, batchSize, maxBlockMs,
-                logCount);
+        long acceptanceGeneration;
+        try {
+            acceptanceGeneration = statsState.acquirePayloadAndAcceptGeneration(memoryLimiter, batchSize, maxBlockMs,
+                    logCount);
+        } catch (InterruptedException e) {
+            circuitBreaker.releasePermits(circuitPermitCount);
+            throw e;
+        }
         if (acceptanceGeneration < 0) {
             if (closed) statsState.onRejectedClosed();
             else statsState.onRejectedMemoryFull();
@@ -403,11 +396,19 @@ public class LogDispatcher {
         throw new LogException("Producer Error", "producer circuit breaker is open", null);
     }
 
-    private int calculateSize(PutLogRequest.LogGroup logGroup) {
-        if (logGroup == null) {
-            return 0;
+    PutLogRequest.Log completeTimestamp(PutLogRequest.Log log) {
+        if (log.getTime() > 0) {
+            return log;
         }
-        int groupSize = logGroup.getSerializedSize();
+        Instant now = Instant.now();
+        PutLogRequest.Log.Builder builder = log.toBuilder().setTime(now.toEpochMilli());
+        if (producerConfig.isEnableNanosecond() && !log.hasTimeNs()) {
+            builder.setTimeNs(now.getNano() % 1_000_000);
+        }
+        return builder.build();
+    }
+
+    static int logGroupEntrySize(int groupSize) {
         int tagSize = CodedOutputStream.computeTagSize(PutLogRequest.LogGroupList.LOGGROUPS_FIELD_NUMBER);
         return tagSize + CodedOutputStream.computeUInt32SizeNoTag(groupSize) + groupSize;
     }

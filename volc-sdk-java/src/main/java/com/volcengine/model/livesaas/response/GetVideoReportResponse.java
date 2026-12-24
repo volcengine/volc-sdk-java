@@ -170,6 +170,7 @@ public class GetVideoReportResponse {
 
     @Data
     public static class MachineDetail {
+        // 机审记录类型：1系统敏感词 2自定义敏感词 3豆包文本大模型 4豆包图片大模型 5OCR文字 6OCR滚动字幕 9OCR敏感词
         @JSONField(name = "MachineType")
         public Integer MachineType;
         @JSONField(name = "AnalysisTexts")
@@ -184,6 +185,8 @@ public class GetVideoReportResponse {
         public List<OCRTextRecognitionResult> OCRTextRecognitionResults;
         @JSONField(name = "OCRBottomSubtitleResults")
         public List<OCRBottomSubtitleResult> OCRBottomSubtitleResults;
+        @JSONField(name = "OCRSensitiveResults")
+        public List<OCRSensitiveResult> OCRSensitiveResults;
 
         public Integer getMachineType() {
             return MachineType;
@@ -239,6 +242,14 @@ public class GetVideoReportResponse {
 
         public void setOCRBottomSubtitleResults(List<OCRBottomSubtitleResult> OCRBottomSubtitleResults) {
             this.OCRBottomSubtitleResults = OCRBottomSubtitleResults;
+        }
+
+        public List<OCRSensitiveResult> getOCRSensitiveResults() {
+            return OCRSensitiveResults;
+        }
+
+        public void setOCRSensitiveResults(List<OCRSensitiveResult> OCRSensitiveResults) {
+            this.OCRSensitiveResults = OCRSensitiveResults;
         }
     }
 
@@ -400,6 +411,18 @@ public class GetVideoReportResponse {
         public String Text;
         @JSONField(name = "StartTime")
         public Long StartTime;
+        // 检测方向：0正向（缺省默认），1负向（未出现敏感词触发）。
+        @JSONField(name = "PositiveOrNegative")
+        public Integer PositiveOrNegative;
+        // 负向未出现敏感词列表，最多返回 10 个；正向缺省。
+        @JSONField(name = "SensitiveWords")
+        public List<String> SensitiveWords;
+        // 负向未出现敏感词总数 N；正向缺省。
+        @JSONField(name = "SensitiveWordCount")
+        public Integer SensitiveWordCount;
+        // 负向触发原因文案；正向缺省。
+        @JSONField(name = "Description")
+        public String Description;
 
         public Long getMessageId() {
             return MessageId;
@@ -431,6 +454,38 @@ public class GetVideoReportResponse {
 
         public void setStartTime(Long startTime) {
             StartTime = startTime;
+        }
+
+        public Integer getPositiveOrNegative() {
+            return PositiveOrNegative;
+        }
+
+        public void setPositiveOrNegative(Integer positiveOrNegative) {
+            PositiveOrNegative = positiveOrNegative;
+        }
+
+        public List<String> getSensitiveWords() {
+            return SensitiveWords;
+        }
+
+        public void setSensitiveWords(List<String> sensitiveWords) {
+            SensitiveWords = sensitiveWords;
+        }
+
+        public Integer getSensitiveWordCount() {
+            return SensitiveWordCount;
+        }
+
+        public void setSensitiveWordCount(Integer sensitiveWordCount) {
+            SensitiveWordCount = sensitiveWordCount;
+        }
+
+        public String getDescription() {
+            return Description;
+        }
+
+        public void setDescription(String description) {
+            Description = description;
         }
     }
 
@@ -593,6 +648,84 @@ public class GetVideoReportResponse {
 
         public void setType(String type) {
             Type = type;
+        }
+    }
+
+    @Data
+    public static class OCRSensitiveResult {
+        @JSONField(name = "MessageId")
+        public Long MessageId;
+        // 单帧截图签名链接（不合并相邻帧）。
+        @JSONField(name = "ImageURL")
+        public String ImageURL;
+        @JSONField(name = "StartTime")
+        public Long StartTime;
+        // 检测方向：0正向（出现敏感词触发），1负向（未出现敏感词触发）。
+        @JSONField(name = "PositiveOrNegative")
+        public Integer PositiveOrNegative;
+        // 命中/未出现敏感词列表，最多返回 10 个。
+        @JSONField(name = "SensitiveWords")
+        public List<String> SensitiveWords;
+        // 命中/未出现敏感词总数 N。
+        @JSONField(name = "SensitiveWordCount")
+        public Integer SensitiveWordCount;
+        @JSONField(name = "Description")
+        public String Description;
+
+        public Long getMessageId() {
+            return MessageId;
+        }
+
+        public void setMessageId(Long messageId) {
+            MessageId = messageId;
+        }
+
+        public String getImageURL() {
+            return ImageURL;
+        }
+
+        public void setImageURL(String imageURL) {
+            ImageURL = imageURL;
+        }
+
+        public Long getStartTime() {
+            return StartTime;
+        }
+
+        public void setStartTime(Long startTime) {
+            StartTime = startTime;
+        }
+
+        public Integer getPositiveOrNegative() {
+            return PositiveOrNegative;
+        }
+
+        public void setPositiveOrNegative(Integer positiveOrNegative) {
+            PositiveOrNegative = positiveOrNegative;
+        }
+
+        public List<String> getSensitiveWords() {
+            return SensitiveWords;
+        }
+
+        public void setSensitiveWords(List<String> sensitiveWords) {
+            SensitiveWords = sensitiveWords;
+        }
+
+        public Integer getSensitiveWordCount() {
+            return SensitiveWordCount;
+        }
+
+        public void setSensitiveWordCount(Integer sensitiveWordCount) {
+            SensitiveWordCount = sensitiveWordCount;
+        }
+
+        public String getDescription() {
+            return Description;
+        }
+
+        public void setDescription(String description) {
+            Description = description;
         }
     }
 }

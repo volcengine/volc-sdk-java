@@ -7,7 +7,9 @@ import com.volcengine.model.tls.producer.CallBack;
 import com.volcengine.model.tls.producer.ProducerConfig;
 import com.volcengine.model.tls.stats.ProducerStatsSnapshot;
 import com.volcengine.model.tls.stats.StatsOptions;
+import com.volcengine.model.tls.util.AdaptorUtil;
 
+import java.util.Collections;
 import java.util.List;
 
 public interface Producer {
@@ -55,6 +57,30 @@ public interface Producer {
      */
     void sendLogsV2(String hashKey, String topicId, String source, String filename, List<LogItem> logs, CallBack callBack)
             throws InterruptedException, LogException;
+
+    /** Sends one log with optional group tags, in the order supplied. */
+    default void sendLogV2(String hashKey, String topicId, String source, String filename, LogItem log,
+                           List<PutLogRequest.LogTag> logTags, CallBack callBack)
+            throws InterruptedException, LogException {
+        if (log == null || logTags == null || logTags.isEmpty()) {
+            sendLogV2(hashKey, topicId, source, filename, log, callBack);
+            return;
+        }
+        sendLogsV2(hashKey, topicId, source, filename, Collections.singletonList(log), logTags, callBack);
+    }
+
+    /** Applies the optional tag list to each log group created for this call. Repeated keys are preserved. */
+    default void sendLogsV2(String hashKey, String topicId, String source, String filename, List<LogItem> logs,
+                            List<PutLogRequest.LogTag> logTags, CallBack callBack)
+            throws InterruptedException, LogException {
+        if (logTags == null || logTags.isEmpty()) {
+            sendLogsV2(hashKey, topicId, source, filename, logs, callBack);
+            return;
+        }
+        PutLogRequest.LogGroup logGroup = AdaptorUtil.logItems2PbGroup(filename, source, logs)
+                .toBuilder().addAllLogTags(logTags).build();
+        sendLogGroup(hashKey, topicId, source, filename, logGroup, callBack);
+    }
 
     /**
      * @param accessKey     访问api的key

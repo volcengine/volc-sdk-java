@@ -2,6 +2,7 @@ package com.volcengine.model.tls.response;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.volcengine.model.tls.AnalysisResult;
+import com.volcengine.model.tls.SearchLogError;
 import com.volcengine.model.tls.exception.LogException;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -40,6 +41,8 @@ public class SearchLogsResponseV2 extends CommonResponse {
     List<Map<String, Object>> highLight;
     @JSONField(name = ELAPSED_MILLISECOND)
     Integer elapsedMillisecond;
+    @JSONField(name = "Errors")
+    private List<SearchLogError> errors;
 
 
     public SearchLogsResponseV2(Header[] headers) {
@@ -60,6 +63,7 @@ public class SearchLogsResponseV2 extends CommonResponse {
         this.analysisResult = response.analysisResult;
         this.highLight = response.highLight;
         this.elapsedMillisecond = response.elapsedMillisecond;
+        this.errors = response.errors;
         return this;
     }
 

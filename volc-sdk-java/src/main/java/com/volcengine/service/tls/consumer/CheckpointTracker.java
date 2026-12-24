@@ -248,12 +248,9 @@ public class CheckpointTracker {
         return terminated;
     }
 
-    /**
-     * Retires this tracker after its owner has made the final upload attempt. A normal active
-     * failure deliberately stays pending for retry; retirement removes the no-longer-actionable
-     * marker so rebalance churn cannot grow the health state without bound.
-     */
-    public void abandonPending() {
+    /** Drops the queued upload and its pending marker when the shard is retired. */
+    public synchronized void abandonPending() {
+        checkpoint = null;
         dirty.set(false);
         statsState.onCheckpointAbandoned(this);
     }

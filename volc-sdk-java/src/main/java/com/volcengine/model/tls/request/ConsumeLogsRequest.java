@@ -2,6 +2,9 @@ package com.volcengine.model.tls.request;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 import static com.volcengine.model.tls.Const.*;
@@ -15,6 +18,14 @@ public class ConsumeLogsRequest {
     String endCursor;
     @JSONField(name = LOG_GROUP_COUNT)
     Integer logGroupCount;
+    @JSONField(serialize = false)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private Integer requestedLogCount;
+    @JSONField(serialize = false)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private Integer requestedSize;
     @JSONField(name = COMPRESSION)
     String compression;
     @JSONField(name = OFFSET)
@@ -31,6 +42,20 @@ public class ConsumeLogsRequest {
     String consumerName;
     @JSONField(serialize = false)
     Boolean original;
+
+    /** Maximum number of logs; null clears this setter's value. */
+    public void setLogCount(Integer logCount) {
+        this.requestedLogCount = logCount;
+    }
+
+    /** Maximum response size in bytes; null clears this setter's value. */
+    public void setSize(Integer size) {
+        this.requestedSize = size;
+    }
+
+    // Non-bean accessors avoid conflicts with subclasses that already supply wire getters.
+    public Integer logCountLimit() { return requestedLogCount; }
+    public Integer sizeLimit() { return requestedSize; }
 
 
     /**

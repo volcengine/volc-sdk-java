@@ -1,6 +1,7 @@
 package com.volcengine.model.tls.response;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.BackendConfig;
 import com.volcengine.model.tls.enumration.TraceInstanceStatus;
 import lombok.Data;
 
@@ -41,4 +42,10 @@ public class TraceInstanceInfo {
 
     @JSONField(name = "TraceTopicName")
     private String traceTopicName;
+
+    @JSONField(name = "BackendConfig")
+    private BackendConfig backendConfig;
+
+    @JSONField(name = "CsAccountChannel")
+    private String csAccountChannel;
 }

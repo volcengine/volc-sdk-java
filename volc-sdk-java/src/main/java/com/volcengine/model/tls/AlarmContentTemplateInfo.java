@@ -1,6 +1,13 @@
 package com.volcengine.model.tls;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.volcengine.model.tls.request.DingTalkContentTemplateInfo;
+import com.volcengine.model.tls.request.EmailContentTemplateInfo;
+import com.volcengine.model.tls.request.LarkContentTemplateInfo;
+import com.volcengine.model.tls.request.SmsContentTemplateInfo;
+import com.volcengine.model.tls.request.VmsContentTemplateInfo;
+import com.volcengine.model.tls.request.WeChatContentTemplateInfo;
+import com.volcengine.model.tls.request.WebhookContentTemplateInfo;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -63,4 +70,56 @@ public class AlarmContentTemplateInfo {
     /** 修改时间. */
     @JSONField(name = MODIFY_TIME)
     private String modifyTime;
+
+    @JSONField(name = "Sms")
+    private SmsContentTemplateInfo sms;
+
+    @JSONField(name = "Vms")
+    private VmsContentTemplateInfo vms;
+
+    @JSONField(name = "Email")
+    private EmailContentTemplateInfo email;
+
+    @JSONField(name = "Webhook")
+    private WebhookContentTemplateInfo webhook;
+
+    @JSONField(name = "DingTalk")
+    private DingTalkContentTemplateInfo dingTalk;
+
+    @JSONField(name = "Lark")
+    private LarkContentTemplateInfo lark;
+
+    @JSONField(name = "WeChat")
+    private WeChatContentTemplateInfo weChat;
+
+    @JSONField(name = "IsDefault")
+    private Boolean isDefault;
+
+    public String getSmsContent() {
+        return smsContent != null || sms == null ? smsContent : sms.getContent();
+    }
+
+    public String getVmsContent() {
+        return vmsContent != null || vms == null ? vmsContent : vms.getContent();
+    }
+
+    public String getEmailContent() {
+        return emailContent != null || email == null ? emailContent : email.getContent();
+    }
+
+    public String getWebhookContent() {
+        return webhookContent != null || webhook == null ? webhookContent : webhook.getContent();
+    }
+
+    public String getDingTalkContent() {
+        return dingTalkContent != null || dingTalk == null ? dingTalkContent : dingTalk.getContent();
+    }
+
+    public String getLarkContent() {
+        return larkContent != null || lark == null ? larkContent : lark.getContent();
+    }
+
+    public String getWeChatContent() {
+        return weChatContent != null || weChat == null ? weChatContent : weChat.getContent();
+    }
 }

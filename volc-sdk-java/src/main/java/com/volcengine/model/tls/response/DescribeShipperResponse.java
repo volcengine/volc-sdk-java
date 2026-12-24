@@ -37,6 +37,9 @@ public class DescribeShipperResponse extends CommonResponse {
     
     @JSONField(name = "RoleTrn")
     private String roleTrn;
+
+    @JSONField(name = "ServiceTrn")
+    private String serviceTrn;
     
     @JSONField(name = "ShipperEndTime")
     private long shipperEndTime;
@@ -80,6 +83,7 @@ public class DescribeShipperResponse extends CommonResponse {
         this.setProjectId(response.getProjectId());
         this.setProjectName(response.getProjectName());
         this.setRoleTrn(response.getRoleTrn());
+        this.setServiceTrn(response.getServiceTrn());
         this.setShipperEndTime(response.getShipperEndTime());
         this.setShipperId(response.getShipperId());
         this.setShipperName(response.getShipperName());
